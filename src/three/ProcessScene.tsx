@@ -74,9 +74,9 @@ export default function ProcessScene({ active, track }: { active: { current: num
   useEffect(() => () => labels.forEach((l) => l.texture.dispose()), [labels]);
 
   const tmp = useMemo(() => new THREE.Vector3(), []);
-  const colGold = useMemo(() => new THREE.Color("#f0c06a"), []);
-  const colDim = useMemo(() => new THREE.Color("#33507f"), []);
-  const colBright = useMemo(() => new THREE.Color("#ffe3a3"), []);
+  const colGold = useMemo(() => new THREE.Color("#b8801e"), []);
+  const colDim = useMemo(() => new THREE.Color("#2b456f"), []);
+  const colBright = useMemo(() => new THREE.Color("#e6a938"), []);
 
   useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
@@ -133,7 +133,7 @@ export default function ProcessScene({ active, track }: { active: { current: num
       );
       m.rotation.set(t * messy * 2 + it.seed, t * messy * 1.5, 0);
       const mat = m.material as THREE.MeshStandardMaterial;
-      mat.color.lerp(messy > 0.5 ? new THREE.Color("#ef8a6a") : colGold, 0.15);
+      mat.color.lerp(messy > 0.5 ? new THREE.Color("#b85232") : colGold, 0.15);
       mat.emissive.copy(mat.color);
     });
 
@@ -149,10 +149,10 @@ export default function ProcessScene({ active, track }: { active: { current: num
     <group ref={fit}>
     <group ref={root}>
       <mesh geometry={baseGeo}>
-        <meshBasicMaterial color="#8da4cc" transparent opacity={0.32} />
+        <meshBasicMaterial color="#42587b" transparent opacity={0.44} />
       </mesh>
       <mesh geometry={lit}>
-        <meshStandardMaterial color="#f0c06a" emissive="#d6a553" emissiveIntensity={0.9} metalness={0.8} roughness={0.25} />
+        <meshStandardMaterial color="#c98e24" emissive="#8c5f14" emissiveIntensity={0.65} metalness={0.8} roughness={0.25} />
       </mesh>
 
       {nodes.map((p, i) => (
@@ -207,8 +207,8 @@ export default function ProcessScene({ active, track }: { active: { current: num
       ))}
 
       <mesh ref={token}>
-        <sphereGeometry args={[0.11, 20, 20]} />
-        <meshBasicMaterial color="#fff6dd" toneMapped={false} />
+        <sphereGeometry args={[0.12, 20, 20]} />
+        <meshBasicMaterial color="#162133" toneMapped={false} />
       </mesh>
       <sprite ref={tokenGlow} scale={[1.2, 1.2, 1]}>
         <spriteMaterial map={glowTex} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />

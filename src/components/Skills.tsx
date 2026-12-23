@@ -15,7 +15,7 @@ export default function Skills() {
 
   return (
     <section id="skills" className="section">
-      <div className="wrap">
+      <div className="wrap relative z-[2]">
         <SectionHead label="Skills" sub="A living sphere of everything I bring to a team. Drag it, then hover a category to light up its skills.">
           What I can bring to a <em>team</em>
         </SectionHead>

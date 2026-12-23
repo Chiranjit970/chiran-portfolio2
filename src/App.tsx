@@ -20,7 +20,7 @@ export default function App() {
       <Loader />
       <Nav />
       <SideHud />
-      <main className="relative z-10">
+      <main className="relative">
         <Hero />
         <Marquee />
         <About />

@@ -32,8 +32,8 @@ export default function Scene() {
   return (
     <Boundary>
       <Canvas
-        className="!fixed inset-0 !z-0 !h-screen !w-screen"
-        style={{ pointerEvents: "none", position: "fixed", inset: 0, zIndex: 0 }}
+        className="!fixed inset-0 !z-[1] !h-screen !w-screen"
+        style={{ pointerEvents: "none", position: "fixed", inset: 0, zIndex: 1 }}
         dpr={flags.mobile ? [1, 1.4] : [1, 1.75]}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         camera={{ position: [0, 0, 10], fov: 50, near: 0.1, far: 200 }}

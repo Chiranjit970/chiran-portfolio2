@@ -14,6 +14,9 @@ export const LINKS = {
   github: "https://github.com/Chiranjit970",
   email: "mailto:chiran.nath97@gmail.com",
   emailAddress: "chiran.nath97@gmail.com",
+  phone: "tel:+918486027949",
+  phoneDisplay: "+91 84860 27949",
+  location: "Sixmile, Guwahati, Assam 781026",
   resume: "https://drive.google.com/file/d/1nBbvRbUMVf5cd-tbbuQQQ8sIErreJ4q4/view?usp=drivesdk",
   whatsapp: "https://wa.me/916001876383",
   instagram: "https://www.instagram.com/chiranslif?igsh=NWtxaHd1YzV3cml1",
@@ -46,22 +49,24 @@ export const SECTIONS = [
   { id: "contact", label: "Contact" },
 ];
 
+export const CREAM_SECTIONS = new Set(["about", "whatido", "process", "cases", "education"]);
+
 export const SERVICES = [
   {
     title: "Business Operations",
-    text: "Understanding workflows, coordination, reporting and the day-to-day systems that keep a business moving.",
+    text: "Purchase orders, quotations, billing, inventory tracking, driver & dispatch coordination, and CRM operations that keep daily work moving.",
   },
   {
     title: "Process Improvement",
-    text: "Mapping how work actually happens, identifying bottlenecks and reducing unnecessary manual steps.",
+    text: "Mapping how work actually happens, spotting bottlenecks in order processing and records, and reducing unnecessary manual steps.",
   },
   {
     title: "AI & Automation",
-    text: "Finding practical opportunities where AI and automation can reduce repetitive work without adding unnecessary complexity.",
+    text: "Finding practical ways AI and automation can streamline routine operations, lead follow-ups and reporting without adding complexity.",
   },
   {
     title: "Digital Systems",
-    text: "Using technology, data and lightweight digital tools to support better business workflows.",
+    text: "Building lightweight internal tools—like a web-based quotation tool—using modern web tech, spreadsheets and structured records.",
   },
 ];
 
@@ -81,6 +86,7 @@ export type CaseStudy = {
   users?: string;
   didLabel: string;
   did: string;
+  achievement?: string;
   tags: string[];
   status: string;
   link?: string;
@@ -95,7 +101,8 @@ export const CASES: CaseStudy[] = [
     problem: "Students struggle to discover suitable PG accommodation efficiently.",
     users: "Students, PG owners, administrators.",
     didLabel: "Approach & What I Did",
-    did: "Product planning, UI/UX, system design, frontend development, backend/database integration and admin workflow for a multi-sided listings, discovery, filtering, maps and booking platform.",
+    did: "Built separate experiences for students, PG owners and administrators—covering product planning, UI/UX, system design, frontend development, database integration and admin workflows.",
+    achievement: "Won 3rd Prize · Innovative Product Display",
     tags: ["React", "TypeScript", "Tailwind", "Supabase", "Node.js", "Maps"],
     status: "Prototype",
     link: LINKS.pg,
@@ -128,7 +135,7 @@ export const CASES: CaseStudy[] = [
     cat: "business tech",
     kind: "Data & Workflow-Oriented System",
     title: "Personal Finance Management System",
-    problem: "People need a simple way to log income and expenses and understand spending patterns in real time.",
+    problem: "People need a simple digital system to organise, log and monitor personal financial activities in real time.",
     didLabel: "What I Did",
     did: "Designed the system logic and transaction flow, and used a no-code platform to manage data without writing backend code.",
     tags: ["Replit", "No-Code", "Data Modeling"],
@@ -147,32 +154,115 @@ export const CASE_FILTERS = [
 export const EXPERIENCE = [
   {
     role: "Computer Operator",
-    sub: "Operations, CRM & Business Support",
-    org: "K. L. Equipments",
+    sub: "Sales, CRM & Logistics Operations Coordinator",
+    org: "K. L. Equipments, Guwahati",
     kind: "Role",
-    period: "Jul 2026 – Present",
+    period: "Jun 2026 – Present",
     bullets: [
-      "Quotations, client calls and lead consultation from IndiaMART and Justdial",
-      "Sales reporting, CRM and website management",
-      "Guides B2B clients through the retail store, from individual appliance sales to full commercial kitchen and café setup designs",
-      "Designs posters, catalogs and custom visuals for client proposals",
-      "Supports the owner's other business entities with operations and product visuals",
+      "Prepares quotations, bills, proforma invoices and purchase orders",
+      "Handles indoor sales, client price negotiation and operational decisions",
+      "Manages CRM and lead follow-ups from IndiaMART and Justdial",
+      "Coordinates company drivers for factory, office and client pickups & deliveries",
+      "Oversees dispatch, supply chain support and client delivery updates",
+      "Built a web-based quotation tool to simplify quotation preparation",
+    ],
+  },
+  {
+    role: "Computer Operator",
+    sub: "Accounting, Operations, Inventory & Business Support",
+    org: "Avian Test Lab Pvt. Ltd.",
+    kind: "Role",
+    period: "Mar 2026 – Jun 2026",
+    bullets: [
+      "Managed order processing, inventory tracking and daily supply coordination",
+      "Coordinated with clients and internal teams for timely service delivery",
+      "Maintained operational records, invoices and work orders accurately",
+    ],
+  },
+  {
+    role: "HR Recruiter Executive",
+    org: "Elevate Consulting Group",
+    kind: "Role",
+    period: "Jan 2026 – Present",
+    bullets: [
+      "Manages recruitment inquiries and candidate communication end-to-end",
+      "Evaluates candidate profiles and matches them against role requirements",
+      "Coordinates schedules and updates between candidates and internal teams",
     ],
   },
   { role: "Senior Web Developer & Designer", org: "Centre For Philosophical Inquiry", kind: "Apprenticeship", period: "Mar 2026 – Present" },
-  { role: "UI/UX Designer", org: "Cognifyz", kind: "Internship", period: "May – Jun 2025" },
-  { role: "Graphic Designer", org: "InAmigos Foundation", kind: "Internship", period: "Jun 2025 – Present" },
+  {
+    role: "Social Media Manager",
+    org: "AI Interview Agents",
+    kind: "Internship",
+    period: "Internship",
+    bullets: [
+      "Created posts, posters and videos for brand outreach",
+      "Managed social media accounts and content publishing",
+    ],
+  },
+  {
+    role: "Frontend Developer",
+    org: "UptoSkills",
+    kind: "Internship",
+    period: "Jun 2025 – Present",
+    bullets: ["Built and maintained user-facing modules ensuring accuracy and responsiveness"],
+  },
+  {
+    role: "Web Developer Intern",
+    org: "Kodbud",
+    kind: "Internship",
+    period: "Internship",
+    bullets: ["Worked on data-driven websites focused on improving usability"],
+  },
+  {
+    role: "UI/UX Intern",
+    org: "Cognifyz Technologies",
+    kind: "Internship",
+    period: "May – Jun 2025",
+    bullets: ["Designed dashboards and booking-style user interfaces"],
+  },
+  {
+    role: "Graphic Designer",
+    org: "InAmigos Foundation",
+    kind: "Internship",
+    period: "Jun 2025 – Present",
+    bullets: ["Created campaign visuals and branding material"],
+  },
   { role: "Finance Intern (Trainee)", org: "CertiWise Hub", kind: "Internship", period: "Jun 2025 – Present" },
-  { role: "Frontend Intern", org: "UptoSkills", kind: "Internship", period: "Jun 2025 – Present" },
 ] as { role: string; sub?: string; org: string; kind: string; period: string; bullets?: string[] }[];
 
 export const SKILLS = [
-  { name: "Business Operations", color: "#d6a553", items: ["Process Mapping", "Workflow Analysis", "CRM Operations", "Client Coordination", "Reporting", "Business Support"] },
-  { name: "Process & Analysis", color: "#8fb4ff", items: ["Process Improvement", "Business Analysis", "Data Interpretation", "Documentation", "Workflow Optimization"] },
-  { name: "AI & Automation", color: "#6fd6c8", items: ["AI Tools", "Prompt Engineering", "AI-Assisted Workflows", "Automation Tools", "AI for Business Analysis"] },
-  { name: "Technology", color: "#ef8a6a", items: ["React", "TypeScript", "HTML / CSS", "Tailwind CSS", "Supabase", "SQL", "Git", "Python"] },
-  { name: "Data & Business Tools", color: "#b9a3ff", items: ["Excel", "Power BI", "Tally Prime"] },
-  { name: "Creative / Supporting", color: "#a9d98a", items: ["Figma", "Canva", "Video Editing", "Graphic Design"] },
+  {
+    name: "Procurement & Billing",
+    color: "#d6a553",
+    items: ["Purchase Orders", "Quotations", "Proforma Invoices", "Billing", "Price Negotiation", "Invoice Records"],
+  },
+  {
+    name: "Operations & Logistics",
+    color: "#8fb4ff",
+    items: ["Supply Chain Coordination", "Dispatch & Delivery", "Driver Coordination", "Order Processing", "Inventory Tracking", "Work Order Records"],
+  },
+  {
+    name: "Records & Communication",
+    color: "#b9a3ff",
+    items: ["CRM Operations", "IndiaMART Leads", "Justdial Leads", "Client Communication", "Cross-functional Coordination", "Documentation"],
+  },
+  {
+    name: "AI & Automation",
+    color: "#6fd6c8",
+    items: ["AI for Operations", "Prompt Engineering", "AI-Assisted Workflows", "Automation Tools", "Process Mapping"],
+  },
+  {
+    name: "Technology & Web",
+    color: "#ef8a6a",
+    items: ["React", "TypeScript", "HTML / CSS", "Tailwind CSS", "Python (Basic)", "Git & GitHub", "SQL", "Supabase"],
+  },
+  {
+    name: "Office & Creative Tools",
+    color: "#a9d98a",
+    items: ["MS Excel", "Microsoft Office", "Google Workspace", "Power BI", "Tally Prime", "Figma", "Canva"],
+  },
 ];
 
 export const EDUCATION = [
@@ -181,15 +271,37 @@ export const EDUCATION = [
     field: "Business, Management & Marketing",
     school: "Sikkim Manipal University (Distance Education)",
     period: "Sep 2026 – Jun 2028",
-    note: "Status: Planned",
+    note: "Status: Pursuing",
   },
   {
     degree: "Bachelor of Computer Applications",
     field: "AI & Machine Learning",
     school: "Assam Down Town University",
     period: "2023 – 2026",
-    note: "GPA: 9.04",
+    note: "CGPA: 9.04",
   },
+];
+
+export const SCHOOLING = [
+  {
+    level: "Class 12 · AHSEC",
+    school: "Aryan Senior Secondary School",
+    period: "2023",
+    score: "71.4%",
+  },
+  {
+    level: "Class 10 · SEBA",
+    school: "Holy Cross School, Silchar",
+    period: "2021",
+    score: "82.6%",
+  },
+];
+
+export const ACHIEVEMENTS = [
+  { title: "3rd Prize · Innovative Product Display", sub: "PG Locator project showcase" },
+  { title: "2nd Prize · UI/UX Competition", sub: "Product & interface design" },
+  { title: "Smart India Hackathon", sub: "College-level selection · 2024 & 2025" },
+  { title: "Event Manager", sub: "DaVinci Coding Club" },
 ];
 
 export type Cert = { org: string; title: string; img: string };
@@ -208,6 +320,12 @@ export const CERTS_MORE: Cert[] = [
   { org: "Amazon AI Conclave (AWS & Intel)", title: "Certificate of Attendance", img: certA2 },
   { org: "Heleum", title: "HR Internship Certificate of Achievement", img: certA3 },
   { org: "DevTown", title: "Certificate of Appreciation / Participation", img: certA4 },
+];
+
+export const CERTS_EXTRA = [
+  { org: "HackerRank", title: "Python (Basic)" },
+  { org: "Coursera", title: "Git and GitHub" },
+  { org: "Coursera", title: "C Programming" },
 ];
 
 export const ARCHIVE = [

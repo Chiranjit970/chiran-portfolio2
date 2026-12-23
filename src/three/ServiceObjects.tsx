@@ -138,7 +138,7 @@ export function Bars({ hover }: { hover: HoverRef }) {
             refs.current[i] = el as unknown as THREE.Mesh;
           }}
           args={[0.46, 1, 0.46]}
-          radius={0.07}
+          radius={0.035}
           smoothness={3}
           position={[(i - 2.5) * 0.62, 0, 0]}
         >
@@ -147,11 +147,11 @@ export function Bars({ hover }: { hover: HoverRef }) {
       ))}
       <mesh ref={ball}>
         <sphereGeometry args={[0.15, 24, 24]} />
-        <meshStandardMaterial color="#fff2d0" emissive="#f0c06a" emissiveIntensity={0.9} roughness={0.2} />
+        <meshStandardMaterial color="#e8b85b" emissive="#b87e1e" emissiveIntensity={0.75} roughness={0.2} />
       </mesh>
       <mesh position={[0, -1.38, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[4.2, 1.4]} />
-        <meshBasicMaterial color="#d6a553" transparent opacity={0.06} />
+        <meshBasicMaterial color="#162133" transparent opacity={0.12} />
       </mesh>
     </group>
   );
@@ -189,7 +189,7 @@ export function Neural({ hover }: { hover: HoverRef }) {
     const ps = Array.from({ length: 12 }, () => ({ e: Math.floor(r() * es.length), off: r(), sp: 0.5 + r() * 0.5 }));
     return { nodes: ns, edges: es, lineGeo: g, pulses: ps };
   }, []);
-  const nodeCol = ["#e2b25f", "#6fd6c8", "#6fd6c8", "#ffe2a0"];
+  const nodeCol = ["#c89132", "#14757c", "#1e4b82", "#8c5c12"];
   useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
     speed.current = damp(speed.current, hover.current ? 1.4 : 0.35, 3, dt);
@@ -211,7 +211,7 @@ export function Neural({ hover }: { hover: HoverRef }) {
   return (
     <group ref={root} scale={1.05}>
       <lineSegments geometry={lineGeo}>
-        <lineBasicMaterial color="#6fd6c8" transparent opacity={0.3} />
+        <lineBasicMaterial color="#185d66" transparent opacity={0.42} />
       </lineSegments>
       {nodes.map((n, i) => (
         <mesh
@@ -222,7 +222,7 @@ export function Neural({ hover }: { hover: HoverRef }) {
           }}
         >
           <sphereGeometry args={[0.14, 24, 24]} />
-          <meshStandardMaterial color={nodeCol[n.layer]} emissive={nodeCol[n.layer]} emissiveIntensity={0.55} metalness={0.3} roughness={0.25} />
+          <meshStandardMaterial color={nodeCol[n.layer]} emissive={nodeCol[n.layer]} emissiveIntensity={0.3} metalness={0.45} roughness={0.28} />
         </mesh>
       ))}
       {pulses.map((_, i) => (
@@ -232,8 +232,8 @@ export function Neural({ hover }: { hover: HoverRef }) {
             pulseRefs.current[i] = el;
           }}
         >
-          <sphereGeometry args={[0.065, 12, 12]} />
-          <meshBasicMaterial color="#ffffff" toneMapped={false} />
+          <sphereGeometry args={[0.068, 12, 12]} />
+          <meshBasicMaterial color="#162133" toneMapped={false} />
         </mesh>
       ))}
     </group>
@@ -246,7 +246,7 @@ export function Lattice({ hover }: { hover: HoverRef }) {
   const root = useRef<THREE.Group>(null!);
   const inst = useRef<THREE.InstancedMesh>(null!);
   const dummy = useMemo(() => new THREE.Object3D(), []);
-  const geo = useMemo(() => new RoundedBoxGeometry(1, 1, 1, 3, 0.12), []);
+  const geo = useMemo(() => new RoundedBoxGeometry(1, 1, 1, 3, 0.05), []);
   const edge = useMemo(() => new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), []);
   const cells = useMemo(() => {
     const a: [number, number, number][] = [];
@@ -284,7 +284,7 @@ export function Lattice({ hover }: { hover: HoverRef }) {
         <meshStandardMaterial metalness={0.85} roughness={0.28} envMapIntensity={1.25} />
       </instancedMesh>
       <lineSegments geometry={edge} scale={2.45}>
-        <lineBasicMaterial color="#d6a553" transparent opacity={0.28} />
+        <lineBasicMaterial color="#8c6116" transparent opacity={0.42} />
       </lineSegments>
     </group>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useProgress } from "@react-three/drei";
-import { NAV, SECTIONS, LINKS } from "../data";
+import { CREAM_SECTIONS, NAV, SECTIONS, LINKS } from "../data";
 import { finishIntro, lockScroll, scrollToId } from "../lib/input";
 import { scroll } from "../lib/store";
 import { IconClose } from "./ui";
@@ -242,6 +242,7 @@ export function Nav() {
 export function SideHud() {
   const active = useActiveSection(SECTIONS.map((s) => s.id));
   const idx = SECTIONS.findIndex((s) => s.id === active);
+  const onCream = CREAM_SECTIONS.has(active);
   return (
     <aside className="pointer-events-none fixed right-6 top-1/2 z-50 hidden -translate-y-1/2 xl:block" aria-label="Section navigation">
       <ul className="pointer-events-auto flex flex-col items-end gap-3.5">
@@ -249,15 +250,21 @@ export function SideHud() {
           <li key={s.id}>
             <button onClick={() => scrollToId(s.id)} className="group flex items-center gap-3" aria-label={s.label}>
               <span
-                className={`translate-x-2 text-[0.68rem] font-medium uppercase tracking-[0.18em] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 ${
-                  i === idx ? "text-gold" : "text-ivory/70"
+                className={`translate-x-2 text-[0.68rem] font-semibold uppercase tracking-[0.18em] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 ${
+                  i === idx ? (onCream ? "text-[#8c6116]" : "text-gold") : onCream ? "text-[#162133]/80" : "text-ivory/70"
                 }`}
               >
                 {s.label}
               </span>
               <span
                 className={`block rounded-full transition-all duration-500 ${
-                  i === idx ? "h-5 w-[5px] bg-gold shadow-[0_0_14px_rgba(214,165,83,.9)]" : "h-[5px] w-[5px] bg-ivory/30 group-hover:bg-ivory/70"
+                  i === idx
+                    ? onCream
+                      ? "h-5 w-[5px] bg-[#162133] shadow-[0_0_10px_rgba(22,33,51,.45)]"
+                      : "h-5 w-[5px] bg-gold shadow-[0_0_14px_rgba(214,165,83,.9)]"
+                    : onCream
+                      ? "h-[5px] w-[5px] bg-[#162133]/35 group-hover:bg-[#162133]/80"
+                      : "h-[5px] w-[5px] bg-ivory/30 group-hover:bg-ivory/70"
                 }`}
               />
             </button>

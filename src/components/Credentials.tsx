@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CERTS, CERTS_MORE, EDUCATION, type Cert } from "../data";
+import { ACHIEVEMENTS, CERTS, CERTS_EXTRA, CERTS_MORE, EDUCATION, SCHOOLING, type Cert } from "../data";
 import { lockScroll } from "../lib/input";
 import { IconChevron, IconClose, Reveal, SectionHead, Tilt } from "./ui";
 
@@ -9,33 +9,77 @@ const clampN = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 export function Education() {
   return (
-    <section id="education" className="section !pb-10">
-      <div className="wrap">
+    <section id="education" className="theme-cream section !py-32 lg:!py-40">
+      <div className="cream-bg cream-edge-top cream-edge-bottom" aria-hidden="true" />
+      <div className="wrap relative z-[2]">
         <SectionHead label="Education">
           Foundations &amp; <em>next chapter</em>
         </SectionHead>
         <div className="mt-14 grid gap-7 md:grid-cols-2 [perspective:1600px]">
           {EDUCATION.map((e, i) => (
             <Reveal key={e.degree} delay={i * 140} dir={i === 0 ? "left" : "right"}>
-              <Tilt max={7} className="glass h-full overflow-hidden p-8 sm:p-10">
+              <Tilt max={7} className="glass-cream h-full overflow-hidden p-8 sm:p-10">
                 <div className="relative [transform-style:preserve-3d]">
-                  <span className="pointer-events-none absolute -right-3 -top-8 select-none font-display text-[6rem] font-semibold leading-none text-gold/[0.07] [transform:translateZ(-30px)]">
+                  <span className="pointer-events-none absolute -right-3 -top-8 select-none font-display text-[6rem] font-semibold leading-none text-[#162133]/[0.06] [transform:translateZ(-30px)]">
                     {i === 0 ? "MBA" : "BCA"}
                   </span>
-                  <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.16em] [transform:translateZ(40px)] ${i === 0 ? "border-coral/50 bg-coral/10 text-coral" : "border-teal/50 bg-teal/10 text-teal"}`}>
+                  <span
+                    className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.16em] [transform:translateZ(40px)] ${
+                      i === 0
+                        ? "border-[#a34326]/35 bg-[#a34326]/10 text-[#a34326]"
+                        : "border-[#0e6f68]/35 bg-[#0e6f68]/10 text-[#0e6f68]"
+                    }`}
+                  >
                     <span className="h-1.5 w-1.5 rounded-full bg-current" />
                     {e.note}
                   </span>
-                  <h3 className="mt-6 max-w-sm font-display text-[1.9rem] leading-[1.1] tracking-tight [transform:translateZ(50px)]">{e.degree}</h3>
-                  <p className="mt-2 text-lg text-gold [transform:translateZ(35px)]">{e.field}</p>
-                  <div className="mt-8 border-t border-white/10 pt-5 text-sm text-[#aebad0] [transform:translateZ(20px)]">
-                    <p className="font-medium text-ivory">{e.school}</p>
-                    <p className="mt-1 uppercase tracking-[0.14em] text-mute">{e.period}</p>
+                  <h3 className="mt-6 max-w-sm font-display text-[1.9rem] leading-[1.1] tracking-tight text-[#162133] [transform:translateZ(50px)]">{e.degree}</h3>
+                  <p className="mt-2 text-lg font-medium text-[#8c6116] [transform:translateZ(35px)]">{e.field}</p>
+                  <div className="mt-8 border-t border-[#162133]/12 pt-5 text-sm text-[#344257] [transform:translateZ(20px)]">
+                    <p className="font-semibold text-[#162133]">{e.school}</p>
+                    <p className="mt-1 uppercase tracking-[0.14em] text-[#586477]">{e.period}</p>
                   </div>
                 </div>
               </Tilt>
             </Reveal>
           ))}
+        </div>
+
+        {/* Schooling & Achievements from resume */}
+        <div className="mt-7 grid gap-7 lg:grid-cols-[0.9fr_1.1fr]">
+          <Reveal delay={160}>
+            <div className="glass-cream h-full p-6 sm:p-8">
+              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-[#8c6116]">Prior Schooling</p>
+              <div className="mt-5 divide-y divide-[#162133]/10">
+                {SCHOOLING.map((s) => (
+                  <div key={s.level} className="flex flex-wrap items-baseline justify-between gap-2 py-3.5 first:pt-0 last:pb-0">
+                    <div>
+                      <h4 className="font-display text-lg text-[#162133]">{s.level}</h4>
+                      <p className="text-sm text-[#344257]">{s.school}</p>
+                    </div>
+                    <div className="text-right">
+                      <b className="block font-display text-xl text-[#8c6116]">{s.score}</b>
+                      <span className="text-xs uppercase tracking-[0.12em] text-[#586477]">{s.period}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal delay={240}>
+            <div className="glass-cream h-full p-6 sm:p-8">
+              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-[#8c6116]">Achievements &amp; Activities</p>
+              <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+                {ACHIEVEMENTS.map((a) => (
+                  <li key={a.title} className="border-l-2 border-[#8c6116]/45 pl-4">
+                    <b className="block font-display text-[1.05rem] leading-snug text-[#162133]">{a.title}</b>
+                    <span className="mt-0.5 block text-xs text-[#435066]">{a.sub}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>
@@ -62,7 +106,7 @@ function Lightbox({ cert, onClose }: { cert: Cert | null; onClose: () => void })
         <IconClose />
       </button>
       <figure className="max-w-4xl [animation:lbIn_.7s_cubic-bezier(.2,.8,.2,1)_both]" onClick={(e) => e.stopPropagation()}>
-        <img src={cert.img} alt={`${cert.org} certificate`} className="max-h-[78vh] w-full rounded-xl border border-white/15 bg-white object-contain shadow-[0_60px_120px_-30px_rgba(0,0,0,.95)]" />
+        <img src={cert.img} alt={`${cert.org} certificate`} className="max-h-[78vh] w-full rounded-[0.65rem] border border-white/15 bg-white object-contain shadow-[0_60px_120px_-30px_rgba(0,0,0,.95)]" />
         <figcaption className="mt-5 text-center">
           <b className="block font-display text-2xl">{cert.org}</b>
           <span className="text-sm text-mute">{cert.title}</span>
@@ -173,7 +217,7 @@ export function Certifications() {
 
   return (
     <section id="certifications" className="section overflow-hidden">
-      <div className="wrap">
+      <div className="wrap relative z-[2]">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <SectionHead label="Certifications">
             Priority <em>certifications</em>
@@ -207,7 +251,7 @@ export function Certifications() {
           if (e.key === "ArrowLeft") step(-1);
           if (e.key === "Enter") setOpen(list[Math.round(st.current.target)]);
         }}
-        className="relative mt-12 cursor-grab touch-pan-y select-none outline-none active:cursor-grabbing"
+        className="relative z-[2] mt-12 cursor-grab touch-pan-y select-none outline-none active:cursor-grabbing"
         style={{ height: dim.w * 0.74 + 150, perspective: 1500 }}
       >
         <div className="pointer-events-none absolute inset-x-0 bottom-4 mx-auto h-20 w-[60%] rounded-[50%] bg-gold/15 blur-3xl" />
@@ -221,7 +265,7 @@ export function Certifications() {
             className="absolute left-1/2 top-[42%]"
             style={{ width: dim.w, transformStyle: "preserve-3d", willChange: "transform, opacity" }}
           >
-            <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#0c1528] shadow-[0_50px_80px_-30px_rgba(0,0,0,.95)]">
+            <div className="overflow-hidden rounded-[0.7rem] border border-white/15 bg-[#0c1528] shadow-[0_50px_80px_-30px_rgba(0,0,0,.95)]">
               <img src={c.img} alt={`${c.org} — ${c.title}`} draggable={false} loading="lazy" className="aspect-[4/3] w-full bg-white object-cover" />
               <div className="border-t border-gold/30 bg-gradient-to-b from-[#142340] to-[#0c1528] px-5 py-4">
                 <b className="block truncate text-[0.95rem]">{c.org}</b>
@@ -230,7 +274,7 @@ export function Certifications() {
             </div>
             {/* reflection */}
             <div
-              className="pointer-events-none absolute left-0 right-0 top-full mt-3 h-24 overflow-hidden rounded-2xl opacity-25"
+              className="pointer-events-none absolute left-0 right-0 top-full mt-3 h-24 overflow-hidden rounded-[0.7rem] opacity-25"
               style={{ transform: "scaleY(-1)", WebkitMaskImage: "linear-gradient(to top, rgba(0,0,0,.6), transparent 70%)", maskImage: "linear-gradient(to top, rgba(0,0,0,.6), transparent 70%)" }}
             >
               <img src={c.img} alt="" className="aspect-[4/3] w-full object-cover" />
@@ -239,11 +283,14 @@ export function Certifications() {
         ))}
       </div>
 
-      <div className="wrap mt-4 flex flex-col items-center gap-5">
+      <div className="wrap relative z-[2] mt-4 flex flex-col items-center gap-5">
         <p className="text-xs uppercase tracking-[0.25em] text-mute">Drag · click the centre card to enlarge</p>
         <button onClick={() => setMore((m) => !m)} aria-expanded={more} className="btn btn-ghost">
           {more ? "Show fewer certifications" : `Additional Certifications (+${CERTS_MORE.length})`}
         </button>
+        <p className="text-center text-xs text-mute">
+          Also certified: {CERTS_EXTRA.map((x) => `${x.title} (${x.org})`).join(" · ")}
+        </p>
       </div>
       <Lightbox cert={open} onClose={() => setOpen(null)} />
     </section>

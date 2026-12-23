@@ -111,7 +111,7 @@ export default function Experience() {
   };
 
   return (
-    <section id="experience" className="section overflow-hidden">
+    <section id="experience" className="section relative z-[2] overflow-hidden">
       <div className="wrap">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <SectionHead label="Experience">
@@ -189,10 +189,10 @@ export default function Experience() {
                 <p className="mt-4 text-[0.98rem] font-semibold text-gold">{x.org}</p>
                 <p className="mt-1 text-[0.8rem] uppercase tracking-[0.12em] text-mute">{x.period}</p>
                 {x.bullets && (
-                  <ul className="mt-5 space-y-2 border-t border-white/10 pt-4 text-[0.8rem] leading-snug text-[#b9c4d8]">
+                  <ul className="mt-4 space-y-1.5 border-t border-white/10 pt-3.5 text-[0.78rem] leading-snug text-[#b9c4d8]">
                     {x.bullets.map((b) => (
                       <li key={b} className="flex gap-2.5">
-                        <span className="mt-[0.45rem] h-1 w-1 shrink-0 rounded-full bg-gold" />
+                        <span className="mt-[0.4rem] h-1 w-1 shrink-0 rounded-full bg-gold" />
                         {b}
                       </li>
                     ))}

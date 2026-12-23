@@ -171,7 +171,7 @@ body::after {
   box-shadow:
     0 30px 60px -30px rgba(0, 0, 0, 0.7),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  border-radius: 1.4rem;
+  border-radius: 0.65rem;
 }
 
 /* Card that hosts WebGL views: no backdrop-filter (it would blur the canvas pixels beneath) */
@@ -181,10 +181,150 @@ body::after {
      or it will veil the 3D objects rendered underneath it. */
   background: linear-gradient(150deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.008) 55%);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 1.5rem;
+  border-radius: 0.7rem;
   box-shadow:
     0 40px 70px -35px rgba(0, 0, 0, 0.85),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- Warm light-yellow / cream theme (cohesive counterpart to midnight blue) ---------- */
+.theme-cream {
+  --cream-ink: #162133;
+  --cream-body: #324055;
+  --cream-mute: #586477;
+  --cream-gold: #8c6116;
+  --cream-gold-soft: #b8863f;
+  --cream-line: rgba(22, 33, 51, 0.13);
+  --cream-teal: #0e6f68;
+  --cream-coral: #a34326;
+  color: var(--cream-ink);
+  color-scheme: light;
+}
+.theme-cream .lbl {
+  color: var(--cream-gold);
+}
+.theme-cream .lbl::before {
+  background: linear-gradient(90deg, transparent, var(--cream-gold));
+}
+.theme-cream .h2 {
+  color: var(--cream-ink);
+}
+.theme-cream .h2 em {
+  color: var(--cream-gold);
+}
+.theme-cream .lead {
+  color: var(--cream-body);
+}
+.theme-cream .gold-text {
+  background: linear-gradient(100deg, #6e4a0c 5%, #a8751f 40%, #8c6116 65%, #5e3e08 95%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.theme-cream .glass-cream {
+  background: linear-gradient(155deg, rgba(255, 252, 240, 0.88), rgba(242, 231, 189, 0.72));
+  border: 1px solid rgba(138, 98, 28, 0.22);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  backdrop-filter: blur(14px) saturate(125%);
+  box-shadow:
+    0 24px 48px -28px rgba(22, 33, 51, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  border-radius: 0.65rem;
+}
+.theme-cream .card3d-cream {
+  position: relative;
+  /* Nearly transparent so the WebGL canvas (z-index: 1) stays crisp & visible underneath */
+  background: linear-gradient(155deg, rgba(255, 252, 238, 0.16), rgba(22, 33, 51, 0.045) 68%);
+  border: 1px solid rgba(122, 86, 26, 0.24);
+  border-radius: 0.7rem;
+  box-shadow:
+    0 28px 54px -32px rgba(22, 33, 51, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+.theme-cream .tilt .glare {
+  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 246, 210, 0.34), transparent 58%);
+  mix-blend-mode: soft-light;
+}
+.theme-cream .btn-cream-primary {
+  color: #faf4dc;
+  background: linear-gradient(135deg, #21324e, #142034 60%, #0f1829);
+  border-color: rgba(140, 97, 22, 0.45);
+  box-shadow:
+    0 12px 26px -10px rgba(22, 33, 51, 0.45),
+    0 3px 0 #0a1220,
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.theme-cream .btn-cream-primary:hover {
+  transform: translateY(-3px) rotateX(6deg);
+  border-color: rgba(214, 165, 83, 0.8);
+  box-shadow:
+    0 18px 32px -12px rgba(22, 33, 51, 0.52),
+    0 5px 0 #0a1220,
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.theme-cream .btn-cream-primary:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 6px 12px -6px rgba(22, 33, 51, 0.4),
+    0 1px 0 #0a1220;
+}
+
+/* Soft cream section backdrops sit at z-0: above blue body, below WebGL canvas (z-1) */
+.cream-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(960px 620px at 88% 12%, rgba(214, 165, 83, 0.16), transparent 64%),
+    radial-gradient(880px 580px at 8% 82%, rgba(140, 97, 22, 0.08), transparent 62%),
+    linear-gradient(180deg, #f8f1d4 0%, #f5ecc7 100%);
+}
+.cream-bg-warm {
+  background:
+    radial-gradient(920px 600px at 14% 18%, rgba(214, 165, 83, 0.18), transparent 62%),
+    radial-gradient(840px 560px at 90% 80%, rgba(22, 33, 51, 0.045), transparent 60%),
+    linear-gradient(180deg, #f5ecc7 0%, #f1e4b6 55%, #f5ecc7 100%);
+}
+.cream-bg-deep {
+  background:
+    radial-gradient(940px 620px at 82% 20%, rgba(214, 165, 83, 0.15), transparent 62%),
+    radial-gradient(880px 580px at 12% 85%, rgba(22, 33, 51, 0.05), transparent 62%),
+    linear-gradient(180deg, #f3e7bb 0%, #eee0ae 50%, #f3e7bb 100%);
+}
+/* Smooth blue <-> cream edge connectors */
+.cream-edge-top::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 7.5rem;
+  background: linear-gradient(
+    180deg,
+    #060b16 0%,
+    rgba(19, 28, 44, 0.88) 18%,
+    rgba(130, 114, 82, 0.34) 48%,
+    rgba(246, 238, 204, 0.08) 78%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+.cream-edge-bottom::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 7.5rem;
+  background: linear-gradient(
+    0deg,
+    #060b16 0%,
+    rgba(19, 28, 44, 0.88) 18%,
+    rgba(130, 114, 82, 0.34) 48%,
+    rgba(246, 238, 204, 0.08) 78%,
+    transparent 100%
+  );
+  pointer-events: none;
 }
 @keyframes ringSpin {
   from {
@@ -455,7 +595,7 @@ body::after {
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 1.2rem;
+  border-radius: 0.6rem;
 }
 .flip-back {
   transform: rotateY(180deg);
@@ -518,7 +658,7 @@ textarea {
   width: 100%;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 0.9rem;
+  border-radius: 0.5rem;
   padding: 0.95rem 1.1rem;
   color: var(--ivory);
   outline: none;

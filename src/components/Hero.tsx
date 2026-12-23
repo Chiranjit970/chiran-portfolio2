@@ -17,7 +17,7 @@ export default function Hero() {
     { href: LINKS.whatsapp, label: "WhatsApp", icon: <IconWhatsapp /> },
   ];
   const stats = [
-    { k: "9.04", v: "GPA · BCA AI & ML" },
+    { k: "9.04", v: "CGPA · BCA AI & ML" },
     { k: String(EXPERIENCE.length), v: "Roles & internships" },
     { k: String(CASES.length), v: "Case studies" },
   ];

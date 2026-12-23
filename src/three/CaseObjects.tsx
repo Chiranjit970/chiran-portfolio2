@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
-import { GOLD, GOLD_BRIGHT, IVORY, damp, rng } from "./common";
+import { GOLD, GOLD_BRIGHT, damp, rng } from "./common";
 import { mouse } from "../lib/store";
 
 type HoverRef = { current: boolean };
@@ -76,7 +76,7 @@ export function PinCity({ hover }: { hover: HoverRef }) {
           }}
         >
           <ringGeometry args={[0.9, 1, 48]} />
-          <meshBasicMaterial color="#f3cd86" transparent opacity={0.5} side={THREE.DoubleSide} depthWrite={false} />
+          <meshBasicMaterial color="#8c6116" transparent opacity={0.52} side={THREE.DoubleSide} depthWrite={false} />
         </mesh>
       ))}
       <group ref={pin} position={[0.25, 1.55, 0.2]}>
@@ -150,15 +150,15 @@ export function Cup({ hover }: { hover: HoverRef }) {
   return (
     <group ref={root} position={[0, -0.95, 0]} scale={1.0}>
       <mesh geometry={saucerGeo}>
-        <meshStandardMaterial {...IVORY} side={THREE.DoubleSide} />
+        <meshStandardMaterial color="#d9cfba" metalness={0.12} roughness={0.38} envMapIntensity={1.0} side={THREE.DoubleSide} />
       </mesh>
       <group position={[0, 0.16, 0]}>
         <mesh geometry={cupGeo}>
-          <meshStandardMaterial {...IVORY} side={THREE.DoubleSide} />
+          <meshStandardMaterial color="#dfd5c0" metalness={0.12} roughness={0.36} envMapIntensity={1.05} side={THREE.DoubleSide} />
         </mesh>
         <mesh position={[0, 0.9, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[0.7, 48]} />
-          <meshStandardMaterial color="#3a2215" roughness={0.18} metalness={0.1} />
+          <meshStandardMaterial color="#341d10" roughness={0.18} metalness={0.12} />
         </mesh>
         <mesh position={[0, 1.02, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.765, 0.022, 10, 64]} />
@@ -166,7 +166,7 @@ export function Cup({ hover }: { hover: HoverRef }) {
         </mesh>
         <mesh position={[0.8, 0.56, 0]} rotation={[0, 0, -Math.PI / 2]}>
           <torusGeometry args={[0.27, 0.058, 14, 28, Math.PI]} />
-          <meshStandardMaterial {...IVORY} />
+          <meshStandardMaterial color="#dfd5c0" metalness={0.12} roughness={0.36} envMapIntensity={1.05} />
         </mesh>
         {[0, 1, 2, 3, 4].map((i) => (
           <mesh
@@ -176,7 +176,7 @@ export function Cup({ hover }: { hover: HoverRef }) {
             }}
           >
             <sphereGeometry args={[0.16, 16, 16]} />
-            <meshBasicMaterial color="#fff6e6" transparent opacity={0.2} depthWrite={false} />
+            <meshBasicMaterial color="#7d6b52" transparent opacity={0.16} depthWrite={false} />
           </mesh>
         ))}
       </group>
@@ -212,7 +212,7 @@ export function Lens({ hover }: { hover: HoverRef }) {
             cards.current[i] = el;
           }}
         >
-          <RoundedBox args={[2.1, 1.35, 0.06]} radius={0.06} smoothness={3}>
+          <RoundedBox args={[2.1, 1.35, 0.06]} radius={0.03} smoothness={3}>
             <meshStandardMaterial color={tints[i]} metalness={0.5} roughness={0.3} envMapIntensity={1.1} />
           </RoundedBox>
           {[0, 1, 2].map((k) => (
@@ -230,7 +230,7 @@ export function Lens({ hover }: { hover: HoverRef }) {
         </mesh>
         <mesh>
           <circleGeometry args={[0.5, 40]} />
-          <meshBasicMaterial color="#fff3d8" transparent opacity={0.12} side={THREE.DoubleSide} depthWrite={false} />
+          <meshBasicMaterial color="#1d3a6b" transparent opacity={0.14} side={THREE.DoubleSide} depthWrite={false} />
         </mesh>
         <mesh position={[0.62, -0.62, 0]} rotation={[0, 0, Math.PI / 4]}>
           <cylinderGeometry args={[0.07, 0.085, 0.75, 16]} />

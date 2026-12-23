@@ -79,7 +79,7 @@ function Glyph({ k }: { k: string }) {
 
 export function Archive() {
   return (
-    <section id="archive" className="section">
+    <section id="archive" className="section relative z-[2]">
       <div className="wrap">
         <SectionHead label="Creative Archive" sub="Selected visual, design and editing work from earlier projects and internships. Hover a card — links will appear once they're connected.">
           The <em>side projects</em> drawer
@@ -134,7 +134,7 @@ export function Contact() {
   ];
   return (
     <section id="contact" className="section">
-      <div className="wrap">
+      <div className="wrap relative z-[2]">
         <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <SectionHead label="Contact">
@@ -153,7 +153,7 @@ export function Contact() {
                     href={l.href}
                     target={l.ext ? "_blank" : undefined}
                     rel="noopener noreferrer"
-                    className="group flex items-center justify-between gap-3 rounded-2xl border border-white/12 bg-white/[0.04] px-5 py-4 text-sm font-medium transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:bg-gold/10"
+                    className="group flex items-center justify-between gap-3 rounded-[0.65rem] border border-white/12 bg-white/[0.04] px-5 py-4 text-sm font-medium transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:bg-gold/10"
                   >
                     <span className="flex items-center gap-3 text-gold">
                       {l.icon}
@@ -204,8 +204,10 @@ export function Contact() {
               <div className="glass mx-auto -mt-6 flex max-w-sm items-center gap-4 px-5 py-4">
                 <span className="dot-pulse h-2.5 w-2.5 shrink-0 rounded-full bg-gold text-gold" />
                 <div className="text-sm">
-                  <b className="block font-display text-lg">Guwahati, Assam, India</b>
-                  <span className="text-xs uppercase tracking-[0.15em] text-mute">26.14° N · 91.74° E · Open to connect</span>
+                  <b className="block font-display text-lg">{LINKS.location}</b>
+                  <span className="text-xs uppercase tracking-[0.15em] text-mute">
+                    <a href={LINKS.phone} className="transition hover:text-gold">{LINKS.phoneDisplay}</a> · Open to connect
+                  </span>
                 </div>
               </div>
             </div>
@@ -224,7 +226,7 @@ export function Footer() {
         <button onClick={() => scrollToId("hero")} className="group inline-flex items-center gap-2 transition hover:text-gold">
           Back to top <span className="transition-transform group-hover:-translate-y-1">↑</span>
         </button>
-        <span>Six Mile, Guwahati, Assam, India</span>
+        <span>{LINKS.location}</span>
       </div>
     </footer>
   );
