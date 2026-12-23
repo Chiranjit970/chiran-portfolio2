@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { STEPS } from "../data";
 import { mouse } from "../lib/store";
-import { clamp, damp, makeLabel, useFontsReady } from "./common";
+import { clamp, damp, makeLabel, useElementSize, useFontsReady } from "./common";
 
 const N = STEPS.length;
 const SEG = 220;
@@ -22,6 +22,7 @@ export default function ProcessScene({ active, track }: { active: { current: num
   const itemRefs = useRef<(THREE.Mesh | null)[]>([]);
   const prog = useRef(0);
   const fonts = useFontsReady();
+  const sizeRef = useElementSize(track);
 
   const curve = useMemo(
     () =>
@@ -58,7 +59,7 @@ export default function ProcessScene({ active, track }: { active: { current: num
   const labels = useMemo(() => {
     if (!fonts) return [];
     return STEPS.map((s) =>
-      makeLabel(`${s.n}  ${s.title}`, { size: 34, color: "#fff4dc", bg: "rgba(10,18,34,0.82)", border: "rgba(214,165,83,0.75)", padX: 24, padY: 12 }),
+      makeLabel(`${s.n}  ${s.title}`, { size: 38, color: "#fff4dc", bg: "rgba(10,18,34,0.88)", border: "rgba(214,165,83,0.82)", padX: 24, padY: 12 }),
     );
   }, [fonts]);
   const items = useMemo(() => Array.from({ length: 16 }, (_, i) => ({ k: i / 16, seed: Math.random() * 100 })), []);
@@ -75,18 +76,18 @@ export default function ProcessScene({ active, track }: { active: { current: num
 
   const tmp = useMemo(() => new THREE.Vector3(), []);
   const colGold = useMemo(() => new THREE.Color("#b8801e"), []);
+  const colCoral = useMemo(() => new THREE.Color("#b85232"), []);
   const colDim = useMemo(() => new THREE.Color("#2b456f"), []);
   const colBright = useMemo(() => new THREE.Color("#e6a938"), []);
 
   useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
     const a = active.current;
-    const el = track.current;
-    if (el) {
-      const r = el.getBoundingClientRect();
-      const aspect = r.width / Math.max(1, r.height);
+    const { w, h } = sizeRef.current;
+    if (w && h) {
+      const aspect = w / Math.max(1, h);
       const halfH = Math.tan(THREE.MathUtils.degToRad(20)) * 8.2;
-      fit.current.scale.setScalar(Math.min(1.1, (halfH * aspect) / 4.5, halfH / 2.7));
+      fit.current.scale.setScalar(Math.min(1.1, (halfH * aspect * 0.96) / 4.5, halfH / 2.7));
     }
     prog.current = damp(prog.current, a / (N - 1), 2.6, dt);
     const p = clamp(prog.current, 0, 1);
@@ -133,7 +134,7 @@ export default function ProcessScene({ active, track }: { active: { current: num
       );
       m.rotation.set(t * messy * 2 + it.seed, t * messy * 1.5, 0);
       const mat = m.material as THREE.MeshStandardMaterial;
-      mat.color.lerp(messy > 0.5 ? new THREE.Color("#b85232") : colGold, 0.15);
+      mat.color.lerp(messy > 0.5 ? colCoral : colGold, 0.15);
       mat.emissive.copy(mat.color);
     });
 

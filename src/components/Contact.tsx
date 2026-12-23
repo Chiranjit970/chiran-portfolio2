@@ -79,7 +79,7 @@ function Glyph({ k }: { k: string }) {
 
 export function Archive() {
   return (
-    <section id="archive" className="section relative z-[2]">
+    <section id="archive" className="section relative z-[2] overflow-x-clip">
       <div className="wrap">
         <SectionHead label="Creative Archive" sub="Selected visual, design and editing work from earlier projects and internships. Hover a card — links will appear once they're connected.">
           The <em>side projects</em> drawer
@@ -95,13 +95,13 @@ export function Archive() {
                   aria-label={`${a.title} — ${a.sub} (link coming soon)`}
                 >
                   <div className="flip-inner">
-                    <div className="flip-face glass flex flex-col items-center justify-center gap-4 p-5 text-center">
+                    <div className="flip-face glass flex flex-col items-center justify-center gap-3 p-3.5 text-center sm:gap-4 sm:p-5">
                       <Glyph k={a.glyph} />
-                      <div>
-                        <b className="block font-display text-lg leading-tight">{a.title}</b>
-                        <span className="mt-1 block text-xs text-mute">{a.sub}</span>
+                      <div className="min-w-0">
+                        <b className="block font-display text-[0.98rem] leading-tight sm:text-lg">{a.title}</b>
+                        <span className="mt-1 block text-[0.7rem] text-mute sm:text-xs">{a.sub}</span>
                       </div>
-                      <span className="absolute left-4 top-3 text-[0.65rem] font-semibold tracking-[0.2em] text-gold/70">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="absolute left-3.5 top-2.5 text-[0.62rem] font-semibold tracking-[0.2em] text-gold/70 sm:left-4 sm:top-3 sm:text-[0.65rem]">{String(i + 1).padStart(2, "0")}</span>
                     </div>
                     <div className="flip-face flip-back flex flex-col items-center justify-center gap-3 border border-gold/50 bg-gradient-to-br from-[#2a1f0c] via-[#1a1608] to-[#0d1424] p-5 text-center">
                       <span className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/60 text-gold">
@@ -133,10 +133,10 @@ export function Contact() {
     { href: LINKS.resume, label: "Download Resume", icon: <IconDownload />, ext: true },
   ];
   return (
-    <section id="contact" className="section">
+    <section id="contact" className="section overflow-x-clip">
       <div className="wrap relative z-[2]">
         <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-16">
-          <div>
+          <div className="min-w-0">
             <SectionHead label="Contact">
               Let&apos;s improve how <em>work flows</em>
             </SectionHead>
@@ -169,11 +169,11 @@ export function Contact() {
               <form action={LINKS.form} method="POST" className="glass mt-8 space-y-5 p-6 sm:p-8">
                 <input type="hidden" name="_subject" value="New message from your portfolio" />
                 <div className="grid gap-5 sm:grid-cols-2">
-                  <label className="block text-xs font-semibold uppercase tracking-[0.18em] text-mute">
+                  <label className="block min-w-0 text-xs font-semibold uppercase tracking-[0.18em] text-mute">
                     Name
                     <input name="name" required autoComplete="name" className="field mt-2 text-base font-normal normal-case tracking-normal" />
                   </label>
-                  <label className="block text-xs font-semibold uppercase tracking-[0.18em] text-mute">
+                  <label className="block min-w-0 text-xs font-semibold uppercase tracking-[0.18em] text-mute">
                     Email
                     <input name="email" type="email" required autoComplete="email" className="field mt-2 text-base font-normal normal-case tracking-normal" />
                   </label>
@@ -194,7 +194,7 @@ export function Contact() {
             <div className="relative">
               <div
                 {...bind}
-                className={`relative h-[420px] touch-pan-y select-none sm:h-[560px] ${grabbing ? "cursor-grabbing" : "cursor-grab"}`}
+                className={`relative h-[350px] touch-pan-y select-none sm:h-[520px] lg:h-[560px] ${grabbing ? "cursor-grabbing" : "cursor-grab"}`}
                 aria-label="Interactive 3D globe centred on Guwahati, India"
               >
                 <Stage domRef={ref} cam={[0, 0, 8.6]} fov={40} className="absolute inset-0">

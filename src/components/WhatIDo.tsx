@@ -30,7 +30,7 @@ function ServiceCard({ i }: { i: number }) {
 
 export function WhatIDo() {
   return (
-    <section id="whatido" className="theme-cream section">
+    <section id="whatido" className="theme-cream section overflow-x-clip">
       <div className="cream-bg cream-bg-warm" aria-hidden="true">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#8c6116]/25 to-transparent" />
       </div>
@@ -69,7 +69,7 @@ export function Process() {
   }, []);
 
   return (
-    <section id="process" className="theme-cream section !pt-16">
+    <section id="process" className="theme-cream section overflow-x-clip !pt-16">
       <div className="cream-bg" aria-hidden="true">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#8c6116]/20 to-transparent" />
       </div>

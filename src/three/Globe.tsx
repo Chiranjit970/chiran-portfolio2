@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { LAND_B64, LAND_H, LAND_W } from "../lib/landMask";
-import { clamp, damp, rng } from "./common";
+import { clamp, damp, rng, useElementSize } from "./common";
 import { mouse } from "../lib/store";
 import type { DragState } from "./SkillSphere";
 
@@ -58,7 +58,7 @@ const DOT_FRAG = /* glsl */ `
   varying float vF;
   void main() {
     float d = length(gl_PointCoord - 0.5);
-    float a = smoothstep(0.5, 0.15, d);
+    float a = smoothstep(0.5, 0.22, d);
     vec3 col = mix(vec3(0.55, 0.42, 0.2), vec3(1.0, 0.86, 0.55), vF);
     gl_FragColor = vec4(col, a * vA);
   }
@@ -97,6 +97,7 @@ export default function Globe({ track, drag }: { track: RefObject<HTMLDivElement
   const ripples = useRef<(THREE.Mesh | null)[]>([]);
   const packets = useRef<(THREE.Mesh | null)[]>([]);
   const st = useRef({ off: 0, offX: 0 });
+  const sizeRef = useElementSize(track);
 
   const dots = useMemo(() => {
     const n = 15000;
@@ -173,12 +174,11 @@ export default function Globe({ track, drag }: { track: RefObject<HTMLDivElement
 
   useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
-    const el = track.current;
-    if (el) {
-      const r = el.getBoundingClientRect();
-      const aspect = r.width / Math.max(1, r.height);
+    const { w, h } = sizeRef.current;
+    if (w && h) {
+      const aspect = w / Math.max(1, h);
       const halfH = Math.tan(THREE.MathUtils.degToRad(20)) * 8.6;
-      fit.current.scale.setScalar(Math.min(1, (halfH * 0.97) / 2.55, (halfH * aspect * 0.97) / 2.55));
+      fit.current.scale.setScalar(Math.min(1, (halfH * 0.94) / 2.6, (halfH * aspect * 0.92) / 2.6));
     }
     dotMat.current.uniforms.uTime.value = t;
     dotMat.current.uniforms.uPx.value = s.gl.getPixelRatio();

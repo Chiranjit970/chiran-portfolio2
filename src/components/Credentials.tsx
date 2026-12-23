@@ -9,7 +9,7 @@ const clampN = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 export function Education() {
   return (
-    <section id="education" className="theme-cream section !py-32 lg:!py-40">
+    <section id="education" className="theme-cream section overflow-x-clip !py-32 lg:!py-40">
       <div className="cream-bg cream-edge-top cream-edge-bottom" aria-hidden="true" />
       <div className="wrap relative z-[2]">
         <SectionHead label="Education">
@@ -122,6 +122,8 @@ export function Certifications() {
   const stage = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
   const st = useRef({ pos: 0, target: 0, down: false, lastX: 0, moved: 0, vel: 0 });
+  const wakeRef = useRef<(() => void) | null>(null);
+  const visRef = useRef(false);
   const [dim, setDim] = useState({ w: 420 });
   const [idx, setIdx] = useState(0);
   const [open, setOpen] = useState<Cert | null>(null);
@@ -131,20 +133,34 @@ export function Certifications() {
 
   useEffect(() => {
     const el = stage.current!;
-    const calc = () => setDim({ w: clampN(el.clientWidth * 0.62, 250, 470) });
+    const calc = () => {
+      setDim({ w: clampN(el.clientWidth * 0.68, 230, 470) });
+      wakeRef.current?.();
+    };
     calc();
     const ro = new ResizeObserver(calc);
     ro.observe(el);
-    return () => ro.disconnect();
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visRef.current = e.isIntersecting;
+        if (e.isIntersecting) wakeRef.current?.();
+      },
+      { rootMargin: "160px 0px", threshold: 0.05 },
+    );
+    io.observe(el);
+    return () => {
+      ro.disconnect();
+      io.disconnect();
+    };
   }, []);
 
   useEffect(() => {
     let raf = 0;
+    let alive = true;
     let last = -1;
     const w = dim.w;
-    const loop = () => {
+    const draw = () => {
       const s = st.current;
-      if (!s.down) s.pos += (s.target - s.pos) * 0.1;
       cards.current.forEach((c, i) => {
         if (!c) return;
         const o = i - s.pos;
@@ -156,29 +172,54 @@ export function Certifications() {
         const sc = 1 - Math.min(ax, 3) * 0.05;
         const op = clampN(1.15 - ax * 0.3, 0, 1);
         c.style.transform = `translate(-50%,-50%) translate3d(${tx.toFixed(1)}px,0,${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-        c.style.opacity = op.toFixed(3);
+        c.style.opacity = op.toFixed(2);
         c.style.zIndex = String(Math.round(100 - ax * 10));
         c.style.pointerEvents = op < 0.05 ? "none" : "auto";
-        c.style.filter = ax < 0.5 ? "none" : `brightness(${(1 - Math.min(ax, 2.5) * 0.18).toFixed(2)})`;
+        c.style.filter = ax < 0.4 ? "none" : `brightness(${(1 - Math.min(ax, 2.5) * 0.18).toFixed(2)})`;
       });
       const k = clampN(Math.round(s.target), 0, nRef.current - 1);
       if (k !== last) {
         last = k;
         setIdx(k);
       }
+    };
+    const loop = () => {
+      raf = 0;
+      if (!alive) return;
+      const s = st.current;
+      if (!s.down) s.pos += (s.target - s.pos) * 0.11;
+      draw();
+      const settled = !s.down && Math.abs(s.target - s.pos) < 0.002;
+      if (!settled && (visRef.current || s.down)) {
+        raf = requestAnimationFrame(loop);
+      } else if (settled && Math.abs(s.target - s.pos) > 0) {
+        s.pos = s.target;
+        draw();
+      }
+    };
+    const wake = () => {
+      if (!alive || raf) return;
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [dim.w]);
+    wakeRef.current = wake;
+    draw();
+    wake();
+    return () => {
+      alive = false;
+      wakeRef.current = null;
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [dim.w, n]);
 
   useEffect(() => {
     st.current.target = clampN(st.current.target, 0, n - 1);
+    wakeRef.current?.();
   }, [n]);
 
   const step = (d: number) => {
     const s = st.current;
     s.target = clampN(Math.round(s.target) + d, 0, nRef.current - 1);
+    wakeRef.current?.();
   };
 
   const onDown = (e: React.PointerEvent) => {
@@ -188,6 +229,7 @@ export function Certifications() {
     s.moved = 0;
     s.vel = 0;
     // NOTE: no pointer capture yet — it would retarget the click away from the card.
+    wakeRef.current?.();
   };
   const onMove = (e: React.PointerEvent) => {
     const s = st.current;
@@ -201,18 +243,23 @@ export function Certifications() {
     s.pos = clampN(s.pos + dp, -0.3, nRef.current - 0.7);
     s.vel = dp;
     s.target = s.pos;
+    wakeRef.current?.();
   };
   const onUp = () => {
     const s = st.current;
     if (!s.down) return;
     s.down = false;
     s.target = clampN(Math.round(s.pos + s.vel * 6), 0, nRef.current - 1);
+    wakeRef.current?.();
   };
   const click = (i: number) => {
     const s = st.current;
     if (s.moved > 8) return;
     if (Math.abs(i - s.pos) < 0.5) setOpen(list[i]);
-    else s.target = i;
+    else {
+      s.target = i;
+      wakeRef.current?.();
+    }
   };
 
   return (

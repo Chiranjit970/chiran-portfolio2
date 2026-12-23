@@ -14,7 +14,7 @@ export default function Skills() {
   activeCat.current = cur;
 
   return (
-    <section id="skills" className="section">
+    <section id="skills" className="section overflow-x-clip">
       <div className="wrap relative z-[2]">
         <SectionHead label="Skills" sub="A living sphere of everything I bring to a team. Drag it, then hover a category to light up its skills.">
           What I can bring to a <em>team</em>
@@ -24,7 +24,7 @@ export default function Skills() {
           <Reveal>
             <div
               {...bind}
-              className={`relative h-[430px] touch-pan-y select-none sm:h-[560px] ${grabbing ? "cursor-grabbing" : "cursor-grab"}`}
+              className={`relative h-[360px] touch-pan-y select-none sm:h-[520px] lg:h-[560px] ${grabbing ? "cursor-grabbing" : "cursor-grab"}`}
               aria-label="Interactive 3D skill sphere"
             >
               <Stage domRef={ref} cam={[0, 0, 8.2]} fov={40} className="absolute inset-0">

@@ -7,6 +7,7 @@ export const flags = {
   mobile: w ? window.matchMedia("(max-width: 767px)").matches : false,
   coarse: w ? window.matchMedia("(pointer: coarse)").matches : false,
   reduced: w ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false,
+  dpr: w ? window.devicePixelRatio || 1 : 1,
 };
 
 /** Pointer: client px + normalised (-1..1, y up) + smoothed versions. */

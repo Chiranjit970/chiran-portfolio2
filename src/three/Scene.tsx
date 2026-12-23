@@ -29,13 +29,14 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
 }
 
 export default function Scene() {
+  const maxDpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 2, flags.mobile ? 2.25 : 2) : 2;
   return (
     <Boundary>
       <Canvas
         className="!fixed inset-0 !z-[1] !h-screen !w-screen"
         style={{ pointerEvents: "none", position: "fixed", inset: 0, zIndex: 1 }}
-        dpr={flags.mobile ? [1, 1.4] : [1, 1.75]}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        dpr={[1, maxDpr]}
+        gl={{ antialias: true, alpha: true, powerPreference: "high-performance", stencil: false }}
         camera={{ position: [0, 0, 10], fov: 50, near: 0.1, far: 200 }}
       >
         <Renderer />

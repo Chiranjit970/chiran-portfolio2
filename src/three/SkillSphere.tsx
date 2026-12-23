@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { SKILLS } from "../data";
-import { clamp, damp, makeLabel, useFontsReady } from "./common";
+import { clamp, damp, makeLabel, useElementSize, useFontsReady } from "./common";
 import { mouse } from "../lib/store";
 
 export type DragState = { down: boolean; dx: number; dy: number };
@@ -23,6 +23,7 @@ export default function SkillSphere({
   activeCat: { current: number };
 }) {
   const fonts = useFontsReady();
+  const sizeRef = useElementSize(track);
   const group = useRef<THREE.Group>(null!);
   const fit = useRef<THREE.Group>(null!);
   const sprites = useRef<(THREE.Sprite | null)[]>([]);
@@ -81,12 +82,11 @@ export default function SkillSphere({
   const v = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, dt) => {
-    const el = track.current;
-    if (el) {
-      const r = el.getBoundingClientRect();
-      const aspect = r.width / Math.max(1, r.height);
+    const { w, h } = sizeRef.current;
+    if (w && h) {
+      const aspect = w / Math.max(1, h);
       const halfH = Math.tan(THREE.MathUtils.degToRad(20)) * 8.2;
-      const sc = Math.min(1, (halfH * 0.98) / 2.95, (halfW0(halfH, aspect) * 0.98) / 3.8);
+      const sc = Math.min(1, (halfH * 0.94) / 2.95, (halfW0(halfH, aspect) * 0.92) / 3.6);
       fit.current.scale.setScalar(sc);
     }
     const d = drag.current!;

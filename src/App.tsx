@@ -20,7 +20,7 @@ export default function App() {
       <Loader />
       <Nav />
       <SideHud />
-      <main className="relative">
+      <main className="relative overflow-x-clip">
         <Hero />
         <Marquee />
         <About />

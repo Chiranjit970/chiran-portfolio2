@@ -13,6 +13,7 @@ export default function Experience() {
   const cards = useRef<(HTMLDivElement | null)[]>([]);
   const st = useRef({ angle: 0, target: 0, down: false, lastX: 0, vel: 0 });
   const auto = useRef({ hover: false, visible: false, touched: false });
+  const wakeRef = useRef<(() => void) | null>(null);
   const [active, setActive] = useState(0);
   const [dim, setDim] = useState({ w: 340, h: 480, R: 420 });
 
@@ -20,14 +21,21 @@ export default function Experience() {
     const el = stage.current!;
     const calc = () => {
       const cw = el.clientWidth;
-      const w = clampN(cw * 0.8, 250, 370);
+      const w = clampN(cw * 0.8, 240, 370);
       const R = (w * 1.12) / (2 * Math.tan(Math.PI / N));
       setDim({ w, h: w < 300 ? 520 : 490, R });
+      wakeRef.current?.();
     };
     calc();
     const ro = new ResizeObserver(calc);
     ro.observe(el);
-    const io = new IntersectionObserver(([e]) => (auto.current.visible = e.isIntersecting), { threshold: 0.35 });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        auto.current.visible = e.isIntersecting;
+        if (e.isIntersecting) wakeRef.current?.();
+      },
+      { rootMargin: "160px 0px", threshold: 0.05 },
+    );
     io.observe(el);
     return () => {
       ro.disconnect();
@@ -37,34 +45,63 @@ export default function Experience() {
 
   useEffect(() => {
     let raf = 0;
+    let alive = true;
     let last = -1;
-    const loop = () => {
+    let prevAngle = Number.NaN;
+    const draw = () => {
       const s = st.current;
-      if (!s.down) s.angle += (s.target - s.angle) * 0.085;
-      if (ring.current) ring.current.style.transform = `translateZ(${-dim.R}px) rotateY(${s.angle}deg)`;
-      cards.current.forEach((c, i) => {
-        if (!c) return;
-        const a = ((((i * STEP + s.angle) % 360) + 540) % 360) - 180;
-        const f = Math.cos((a * Math.PI) / 180);
-        const o = 0.18 + 0.82 * Math.pow(Math.max(0, (f + 1) / 2), 2.4);
-        c.style.opacity = o.toFixed(3);
-        c.style.filter = `brightness(${(0.5 + 0.5 * Math.max(0, f)).toFixed(3)})`;
-        c.style.pointerEvents = f > 0.6 ? "auto" : "none";
-      });
+      if (ring.current) ring.current.style.transform = `translateZ(${-dim.R}px) rotateY(${s.angle.toFixed(2)}deg)`;
+      if (Number.isNaN(prevAngle) || Math.abs(s.angle - prevAngle) > 0.02) {
+        prevAngle = s.angle;
+        cards.current.forEach((c, i) => {
+          if (!c) return;
+          const a = ((((i * STEP + s.angle) % 360) + 540) % 360) - 180;
+          const f = Math.cos((a * Math.PI) / 180);
+          const o = 0.18 + 0.82 * Math.pow(Math.max(0, (f + 1) / 2), 2.4);
+          c.style.opacity = o.toFixed(2);
+          c.style.pointerEvents = f > 0.6 ? "auto" : "none";
+          const br = (0.52 + 0.48 * Math.max(0, f)).toFixed(2);
+          c.style.filter = f > 0.96 ? "none" : `brightness(${br})`;
+        });
+      }
       const idx = (((Math.round(-s.target / STEP) % N) + N) % N) as number;
       if (idx !== last) {
         last = idx;
         setActive(idx);
       }
+    };
+    const loop = () => {
+      raf = 0;
+      if (!alive) return;
+      const s = st.current;
+      if (!s.down) s.angle += (s.target - s.angle) * 0.095;
+      draw();
+      const settled = !s.down && Math.abs(s.target - s.angle) < 0.04;
+      if (!settled && (auto.current.visible || s.down)) {
+        raf = requestAnimationFrame(loop);
+      } else if (settled && Math.abs(s.target - s.angle) > 0) {
+        s.angle = s.target;
+        draw();
+      }
+    };
+    const wake = () => {
+      if (!alive || raf) return;
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    wakeRef.current = wake;
+    draw();
+    wake();
+    return () => {
+      alive = false;
+      wakeRef.current = null;
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [dim.R]);
 
   const go = useCallback((dir: number) => {
     const s = st.current;
     s.target = (Math.round(s.target / STEP) - dir) * STEP;
+    wakeRef.current?.();
   }, []);
   const goTo = (i: number) => {
     const s = st.current;
@@ -75,6 +112,7 @@ export default function Experience() {
     if (diff < -N / 2) diff += N;
     s.target = -(cur + diff) * STEP;
     auto.current.touched = true;
+    wakeRef.current?.();
   };
 
   // gentle auto-advance until the user interacts
@@ -93,6 +131,7 @@ export default function Experience() {
     s.vel = 0;
     auto.current.touched = true;
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    wakeRef.current?.();
   };
   const onMove = (e: React.PointerEvent) => {
     const s = st.current;
@@ -102,12 +141,14 @@ export default function Experience() {
     s.angle += dx * 0.32;
     s.vel = dx * 0.32;
     s.target = s.angle;
+    wakeRef.current?.();
   };
   const onUp = () => {
     const s = st.current;
     if (!s.down) return;
     s.down = false;
     s.target = Math.round((s.angle + s.vel * 7) / STEP) * STEP;
+    wakeRef.current?.();
   };
 
   return (

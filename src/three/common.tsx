@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, View } from "@react-three/drei";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { mouse } from "../lib/store";
+import { flags, mouse } from "../lib/store";
 
 /* ------------------------------------------------------------------ */
 /* helpers                                                             */
@@ -72,7 +72,7 @@ export function makeLabel(text: string, o: LabelOpts = {}) {
     radius = 999,
     glow = null,
   } = o;
-  const scale = 2;
+  const scale = flags.mobile ? 3 : 2.5;
   const f = font.replace("{s}", String(size * scale));
   const meas = document.createElement("canvas").getContext("2d")!;
   meas.font = f;
@@ -118,11 +118,31 @@ export function makeLabel(text: string, o: LabelOpts = {}) {
   ctx.fillText(text, w / 2, h / 2 + scale);
   const texture = new THREE.CanvasTexture(c);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
+  texture.anisotropy = 8;
   texture.generateMipmaps = true;
+  texture.magFilter = THREE.LinearFilter;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.needsUpdate = true;
   return { texture, aspect: w / h };
+}
+
+/** Tracks an element's width & height via ResizeObserver (avoids getBoundingClientRect inside useFrame). */
+export function useElementSize(ref: RefObject<HTMLElement | null>) {
+  const size = useRef({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      size.current.w = el.clientWidth;
+      size.current.h = el.clientHeight;
+    };
+    update();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return size;
 }
 
 /* ------------------------------------------------------------------ */
@@ -132,12 +152,13 @@ export function makeLabel(text: string, o: LabelOpts = {}) {
 export function useViewPointer(track?: RefObject<HTMLElement | null>) {
   const p = useRef({ x: 0, y: 0, sx: 0, sy: 0, inside: false });
   useFrame((_, dt) => {
+    if (!mouse.moved) return;
     const el = track?.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
     const x = ((mouse.cx - r.left) / Math.max(1, r.width)) * 2 - 1;
     const y = -(((mouse.cy - r.top) / Math.max(1, r.height)) * 2 - 1);
-    const inside = mouse.moved && Math.abs(x) <= 1 && Math.abs(y) <= 1;
+    const inside = Math.abs(x) <= 1 && Math.abs(y) <= 1;
     p.current.x = x;
     p.current.y = y;
     p.current.inside = inside;

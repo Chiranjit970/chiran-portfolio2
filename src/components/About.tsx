@@ -37,7 +37,7 @@ export function Marquee() {
 
 export default function About() {
   return (
-    <section id="about" className="theme-cream section !pt-32 lg:!pt-40">
+    <section id="about" className="theme-cream section overflow-x-clip !pt-32 lg:!pt-40">
       <div className="cream-bg cream-edge-top" aria-hidden="true" />
       <div className="wrap relative z-[2] grid items-center gap-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-24">
         <div>
@@ -55,15 +55,15 @@ export default function About() {
               </Reveal>
             ))}
             <Reveal delay={270}>
-              <dl className="grid grid-cols-3 gap-4 border-y border-[#162133]/12 py-5">
+              <dl className="grid grid-cols-3 gap-2 border-y border-[#162133]/12 py-5 sm:gap-4">
                 {[
                   { k: "9.04", v: "BCA CGPA · AI & ML" },
                   { k: "MBA", v: "Pursuing · SMU" },
                   { k: "Ops", v: "Sales, CRM & Dispatch" },
                 ].map((stat) => (
-                  <div key={stat.v}>
-                    <dt className="font-display text-2xl text-[#162133] sm:text-[1.7rem]">{stat.k}</dt>
-                    <dd className="mt-0.5 text-[0.68rem] font-medium uppercase tracking-[0.14em] text-[#586477]">{stat.v}</dd>
+                  <div key={stat.v} className="min-w-0">
+                    <dt className="font-display text-xl text-[#162133] sm:text-[1.7rem]">{stat.k}</dt>
+                    <dd className="mt-0.5 text-[0.62rem] font-medium uppercase tracking-[0.1em] text-[#586477] sm:text-[0.68rem] sm:tracking-[0.14em]">{stat.v}</dd>
                   </div>
                 ))}
               </dl>
@@ -82,23 +82,23 @@ export default function About() {
             <Tilt max={12} scale={1.02} className="relative">
               <div className="relative aspect-[4/5] [transform-style:preserve-3d]">
                 {/* orbit ring */}
-                <div className="absolute inset-[-14%] [transform-style:preserve-3d] [transform:translateZ(-30px)]">
+                <div className="absolute inset-[-4%] [transform-style:preserve-3d] [transform:translateZ(-30px)] sm:inset-[-14%]">
                   <div className="absolute inset-0 rounded-full border border-dashed border-[#8c6116]/45 [animation:ringSpin_28s_linear_infinite]" />
                 </div>
                 {/* back plate */}
-                <div className="absolute inset-0 translate-x-5 translate-y-5 rounded-[0.9rem] border border-[#8c6116]/35 bg-gradient-to-br from-[#d6a553]/30 to-[#162133]/8 [transform:translateZ(-60px)_translate(20px,20px)]" />
+                <div className="absolute inset-0 translate-x-2.5 translate-y-2.5 rounded-[0.9rem] border border-[#8c6116]/35 bg-gradient-to-br from-[#d6a553]/30 to-[#162133]/8 sm:translate-x-5 sm:translate-y-5 [transform:translateZ(-50px)]" />
                 {/* photo */}
                 <div className="absolute inset-0 overflow-hidden rounded-[0.9rem] border border-[#162133]/18 shadow-[0_42px_68px_-28px_rgba(22,33,51,0.42)] [transform:translateZ(0)]">
                   <img src={aboutImg} alt="Chiran Nath" className="h-full w-full object-cover" loading="lazy" />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#060b16]/80 via-[#060b16]/12 to-transparent" />
                 </div>
                 {/* floating chips */}
-                <div className="glass-cream absolute -left-6 top-10 whitespace-nowrap px-4 py-3 text-xs text-[#324055] sm:-left-8 [transform:translateZ(90px)]">
-                  <b className="block font-display text-lg text-[#8c6116]">BCA · AI &amp; ML</b>
+                <div className="glass-cream absolute left-2.5 top-4 max-w-[calc(100%-1.25rem)] px-3.5 py-2.5 text-[0.7rem] text-[#324055] sm:-left-8 sm:top-10 sm:whitespace-nowrap sm:px-4 sm:py-3 sm:text-xs [transform:translateZ(90px)]">
+                  <b className="block font-display text-base text-[#8c6116] sm:text-lg">BCA · AI &amp; ML</b>
                   Assam Down Town University
                 </div>
-                <div className="glass-cream absolute -right-4 bottom-24 px-4 py-3 text-xs text-[#324055] sm:-right-6 [transform:translateZ(120px)]">
-                  <b className="block font-display text-2xl text-[#162133]">9.04</b>
+                <div className="glass-cream absolute bottom-24 right-2.5 px-3.5 py-2.5 text-[0.7rem] text-[#324055] sm:-right-6 sm:px-4 sm:py-3 sm:text-xs [transform:translateZ(120px)]">
+                  <b className="block font-display text-xl text-[#162133] sm:text-2xl">9.04</b>
                   CGPA
                 </div>
                 <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-ivory [transform:translateZ(60px)]">

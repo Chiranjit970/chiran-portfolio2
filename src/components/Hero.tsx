@@ -25,17 +25,17 @@ export default function Hero() {
   return (
     <section id="hero" className="relative min-h-screen overflow-hidden">
       {/* the 3D stage: full-bleed on desktop, below the copy on mobile */}
-      <Stage domRef={ref} cam={[0, 0, 10]} fov={40} className="absolute inset-x-0 bottom-0 z-0 h-[470px] lg:inset-0 lg:h-auto">
+      <Stage domRef={ref} cam={[0, 0, 10]} fov={40} className="absolute inset-x-0 bottom-0 z-0 h-[400px] sm:h-[470px] lg:inset-0 lg:h-auto">
         <HeroScene track={ref} />
       </Stage>
 
-      <div className="wrap relative z-10 flex min-h-screen flex-col justify-center pb-[480px] pt-32 lg:pb-16">
+      <div className="wrap relative z-10 flex min-h-screen flex-col justify-center pb-[410px] pt-28 sm:pb-[480px] sm:pt-32 lg:pb-16">
         <div className="max-w-[40rem] [perspective:1200px]">
           <p className="hfade lbl" style={{ ["--d" as string]: "100ms" }}>
             Business Operations · Process Improvement · AI &amp; Automation
           </p>
           <h1
-            className="mt-7 font-display text-[clamp(2.9rem,7vw,5.9rem)] font-medium leading-[0.98] tracking-[-0.03em]"
+            className="mt-7 font-display text-[clamp(2.35rem,7vw,5.9rem)] font-medium leading-[0.98] tracking-[-0.03em]"
             style={{ fontVariationSettings: '"opsz" 144' }}
           >
             {HEADLINE.map((h, i) => (
@@ -86,11 +86,11 @@ export default function Hero() {
           </div>
         </div>
 
-        <dl className="hfade mt-12 grid max-w-xl grid-cols-3 gap-4 lg:mt-16" style={{ ["--d" as string]: "1250ms" }}>
+        <dl className="hfade mt-12 grid max-w-xl grid-cols-3 gap-2.5 sm:gap-4 lg:mt-16" style={{ ["--d" as string]: "1250ms" }}>
           {stats.map((s) => (
-            <div key={s.v} className="border-l border-gold/40 pl-4">
-              <dt className="font-display text-3xl text-ivory">{s.k}</dt>
-              <dd className="mt-1 text-[0.7rem] uppercase leading-snug tracking-[0.14em] text-mute">{s.v}</dd>
+            <div key={s.v} className="min-w-0 border-l border-gold/40 pl-3 sm:pl-4">
+              <dt className="font-display text-2xl text-ivory sm:text-3xl">{s.k}</dt>
+              <dd className="mt-1 text-[0.64rem] uppercase leading-snug tracking-[0.1em] text-mute sm:text-[0.7rem] sm:tracking-[0.14em]">{s.v}</dd>
             </div>
           ))}
         </dl>

@@ -48,6 +48,7 @@
 html {
   background: #060b16;
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 html.lenis,
 html.lenis body {
@@ -64,15 +65,25 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   color: var(--color-ivory);
+  background-color: #060b16;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+/* GPU-composited fixed blue gradient backdrop (replaces background-attachment: fixed
+   which disables compositor scrolling and triggers full-screen repaints on mobile) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     radial-gradient(1100px 720px at 88% -8%, rgba(184, 134, 63, 0.2), transparent 62%),
     radial-gradient(900px 700px at -8% 28%, rgba(70, 110, 200, 0.16), transparent 60%),
     radial-gradient(1000px 800px at 60% 70%, rgba(111, 214, 200, 0.06), transparent 60%),
     linear-gradient(180deg, #08101f 0%, #060b16 50%, #070d1a 100%);
-  background-attachment: fixed;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+  transform: translateZ(0);
 }
 body.no-scroll {
   overflow: hidden;
@@ -83,14 +94,15 @@ body.no-scroll {
   color: #fff;
 }
 
-/* film grain, very subtle */
+/* film grain, very subtle, isolated on its own compositor layer */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 80;
   pointer-events: none;
-  opacity: 0.05;
+  opacity: 0.045;
+  transform: translateZ(0);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
@@ -166,8 +178,8 @@ body::after {
 .glass {
   background: linear-gradient(150deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.025) 60%);
   border: 1px solid rgba(255, 255, 255, 0.11);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(11px) saturate(125%);
+  backdrop-filter: blur(11px) saturate(125%);
   box-shadow:
     0 30px 60px -30px rgba(0, 0, 0, 0.7),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -223,10 +235,10 @@ body::after {
   color: transparent;
 }
 .theme-cream .glass-cream {
-  background: linear-gradient(155deg, rgba(255, 252, 240, 0.88), rgba(242, 231, 189, 0.72));
+  background: linear-gradient(155deg, rgba(255, 252, 240, 0.9), rgba(242, 231, 189, 0.76));
   border: 1px solid rgba(138, 98, 28, 0.22);
-  -webkit-backdrop-filter: blur(14px) saturate(125%);
-  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(10px) saturate(118%);
+  backdrop-filter: blur(10px) saturate(118%);
   box-shadow:
     0 24px 48px -28px rgba(22, 33, 51, 0.24),
     inset 0 1px 0 rgba(255, 255, 255, 0.88);
@@ -415,6 +427,7 @@ body::after {
 .reveal.in {
   opacity: 1;
   transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0);
+  will-change: auto;
 }
 .reveal-left {
   transform: perspective(1100px) translate3d(-70px, 0, -80px) rotateY(18deg);
@@ -539,10 +552,10 @@ body::after {
   position: relative;
   transform-style: preserve-3d;
   transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-  will-change: transform;
 }
 .tilt.is-active {
   transition: transform 0.08s linear;
+  will-change: transform;
 }
 .tilt .glare {
   position: absolute;

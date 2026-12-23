@@ -77,7 +77,7 @@ export default function Cases() {
   const [f, setF] = useState("all");
   const list = CASES.filter((c) => f === "all" || c.cat.includes(f));
   return (
-    <section id="cases" className="theme-cream section !pb-36 lg:!pb-44">
+    <section id="cases" className="theme-cream section overflow-x-clip !pb-36 lg:!pb-44">
       <div className="cream-bg cream-bg-deep cream-edge-bottom" aria-hidden="true">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#8c6116]/22 to-transparent" />
       </div>
@@ -87,14 +87,14 @@ export default function Cases() {
             Selected <em>work</em>
           </SectionHead>
           <Reveal delay={150}>
-            <div role="tablist" aria-label="Filter case studies" className="inline-flex rounded-full border border-[#162133]/16 bg-[#fffcf0]/75 p-1.5 backdrop-blur-md">
+            <div role="tablist" aria-label="Filter case studies" className="inline-flex max-w-full flex-wrap justify-center rounded-full border border-[#162133]/16 bg-[#fffcf0]/75 p-1.5 backdrop-blur-md">
               {CASE_FILTERS.map((x) => (
                 <button
                   key={x.id}
                   role="tab"
                   aria-selected={f === x.id}
                   onClick={() => setF(x.id)}
-                  className={`rounded-full px-5 py-2 text-sm font-medium transition-all duration-300 ${
+                  className={`rounded-full px-3.5 py-2 text-xs font-medium transition-all duration-300 sm:px-5 sm:text-sm ${
                     f === x.id ? "bg-[#162133] text-[#f8f1d4] shadow-[0_8px_20px_-8px_rgba(22,33,51,.55)]" : "text-[#344257] hover:text-[#162133]"
                   }`}
                 >

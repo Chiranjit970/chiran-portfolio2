@@ -3,44 +3,66 @@ import { flags, intro, mouse, scroll } from "./store";
 
 let lenis: Lenis | null = null;
 
+type ScrollListener = (y: number, progress: number) => void;
+const scrollListeners = new Set<ScrollListener>();
+
+export function onScrollUpdate(fn: ScrollListener) {
+  scrollListeners.add(fn);
+  fn(scroll.y, scroll.progress);
+  return () => {
+    scrollListeners.delete(fn);
+  };
+}
+
 /** Wires pointer + scroll (Lenis smooth scrolling) into the shared mutable stores. */
 export function initInput() {
   const onMove = (e: PointerEvent) => {
     mouse.cx = e.clientX;
     mouse.cy = e.clientY;
-    mouse.nx = (e.clientX / window.innerWidth) * 2 - 1;
-    mouse.ny = -((e.clientY / window.innerHeight) * 2 - 1);
+    mouse.nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    mouse.ny = -((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
     mouse.moved = true;
   };
-  const onResize = () => {
+  const updateLimit = () => {
     scroll.vh = window.innerHeight;
     scroll.limit = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     flags.mobile = window.matchMedia("(max-width: 767px)").matches;
+    flags.dpr = window.devicePixelRatio || 1;
   };
   window.addEventListener("pointermove", onMove, { passive: true });
-  window.addEventListener("resize", onResize);
-  onResize();
+  window.addEventListener("resize", updateLimit, { passive: true });
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateLimit) : null;
+  ro?.observe(document.documentElement);
+  updateLimit();
 
   if (!flags.reduced) {
     lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.05,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      syncTouch: false,
     });
   }
 
   let raf = 0;
   let last = window.scrollY;
-  let limitTick = 0;
+  let lastProgress = -1;
+  const emitScroll = (y: number) => {
+    scroll.progress = Math.min(1, Math.max(0, y / scroll.limit));
+    if (Math.abs(scroll.progress - lastProgress) > 0.0004 || (y === 0 && lastProgress !== 0)) {
+      lastProgress = scroll.progress;
+      scrollListeners.forEach((fn) => fn(y, scroll.progress));
+    }
+  };
   const loop = (t: number) => {
     lenis?.raf(t);
     const y = window.scrollY;
     scroll.vel = y - last;
     scroll.svel += (scroll.vel - scroll.svel) * 0.12;
+    if (Math.abs(scroll.svel) < 0.01) scroll.svel = 0;
     last = y;
     scroll.y = y;
-    if (limitTick++ % 30 === 0) scroll.limit = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    scroll.progress = Math.min(1, Math.max(0, y / scroll.limit));
+    emitScroll(y);
 
     // idle drift for touch devices (no hover pointer)
     if (flags.coarse && !mouse.moved) {
@@ -55,8 +77,9 @@ export function initInput() {
 
   return () => {
     cancelAnimationFrame(raf);
+    ro?.disconnect();
     window.removeEventListener("pointermove", onMove);
-    window.removeEventListener("resize", onResize);
+    window.removeEventListener("resize", updateLimit);
     lenis?.destroy();
     lenis = null;
   };

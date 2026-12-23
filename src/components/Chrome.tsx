@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useProgress } from "@react-three/drei";
 import { CREAM_SECTIONS, NAV, SECTIONS, LINKS } from "../data";
-import { finishIntro, lockScroll, scrollToId } from "../lib/input";
-import { scroll } from "../lib/store";
+import { finishIntro, lockScroll, onScrollUpdate, scrollToId } from "../lib/input";
 import { IconClose } from "./ui";
 
 export function useActiveSection(ids: string[]) {
@@ -94,14 +93,11 @@ export function Nav() {
   const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let raf = 0;
-    const loop = () => {
-      if (bar.current) bar.current.style.transform = `scaleX(${scroll.progress})`;
-      setSolid((s) => (scroll.y > 40 ? (s ? s : true) : s ? false : s));
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return onScrollUpdate((y, progress) => {
+      if (bar.current) bar.current.style.transform = `scaleX(${progress})`;
+      const next = y > 40;
+      setSolid((s) => (s === next ? s : next));
+    });
   }, []);
 
   useEffect(() => {

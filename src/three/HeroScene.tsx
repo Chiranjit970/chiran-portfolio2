@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import avatarUrl from "../assets/avatar-fade.webp";
 import { flags, hero, intro, mouse, scroll } from "../lib/store";
-import { clamp, damp, makeLabel, rng, useFontsReady, useViewPointer } from "./common";
+import { clamp, damp, makeLabel, rng, useElementSize, useFontsReady, useViewPointer } from "./common";
 
 const FOV = 40;
 const CAM_Z = 10;
@@ -188,8 +188,8 @@ const OUT_FRAG = /* glsl */ `
     vec2 uv = (vUv - 0.5) * 1.16 + 0.5;
     float a0 = A(uv);
     float m = 0.0;
-    for (int i = 0; i < 12; i++) {
-      float ang = float(i) / 12.0 * 6.2831853;
+    for (int i = 0; i < 8; i++) {
+      float ang = float(i) / 8.0 * 6.2831853;
       vec2 dir = vec2(cos(ang), sin(ang));
       m = max(m, A(uv + dir * uR));
       m = max(m, A(uv + dir * uR * 0.55));
@@ -219,11 +219,16 @@ const GLOW_FRAG = /* glsl */ `
 `;
 
 function Avatar() {
+  const gl = useThree((s) => s.gl);
   const tex = useTexture(avatarUrl);
-  useMemo(() => {
-    tex.anisotropy = 8;
+  useEffect(() => {
+    tex.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
     tex.colorSpace = THREE.SRGBColorSpace;
-  }, [tex]);
+    tex.generateMipmaps = true;
+    tex.magFilter = THREE.LinearFilter;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.needsUpdate = true;
+  }, [tex, gl]);
   const outline = useRef<THREE.ShaderMaterial>(null!);
   const glow = useRef<THREE.ShaderMaterial>(null!);
   const W = 3.15;
@@ -360,18 +365,18 @@ export default function HeroScene({ track }: { track: RefObject<HTMLDivElement |
   const explode = useRef(0);
   const mouseRef = useRef(new THREE.Vector3());
   const vp = useViewPointer(track);
+  const sizeRef = useElementSize(track);
   const tmp = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((s, dt) => {
-    const el = track.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const aspect = r.width / Math.max(1, r.height);
+    const { w, h } = sizeRef.current;
+    if (!w || !h) return;
+    const aspect = w / Math.max(1, h);
     const halfH = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * CAM_Z;
     const halfW = halfH * aspect;
     const wide = aspect > 1.25;
     const px = wide ? halfW * 0.5 : 0;
-    const scale = wide ? Math.min(halfH / 3.95, (halfW - px) / 3.9) : Math.min(halfH / 3.95, halfW / 3.9);
+    const scale = wide ? Math.min(halfH / 3.95, (halfW - px) / 3.9) : Math.min(halfH / 3.85, (halfW * 0.94) / 3.65);
     root.current.position.x = px;
     root.current.scale.setScalar(scale);
 
