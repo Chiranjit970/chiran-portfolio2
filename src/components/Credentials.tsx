@@ -1,0 +1,251 @@
+import { useEffect, useRef, useState } from "react";
+import { CERTS, CERTS_MORE, EDUCATION, type Cert } from "../data";
+import { lockScroll } from "../lib/input";
+import { IconChevron, IconClose, Reveal, SectionHead, Tilt } from "./ui";
+
+const clampN = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+/* ------------------------------ Education ------------------------------ */
+
+export function Education() {
+  return (
+    <section id="education" className="section !pb-10">
+      <div className="wrap">
+        <SectionHead label="Education">
+          Foundations &amp; <em>next chapter</em>
+        </SectionHead>
+        <div className="mt-14 grid gap-7 md:grid-cols-2 [perspective:1600px]">
+          {EDUCATION.map((e, i) => (
+            <Reveal key={e.degree} delay={i * 140} dir={i === 0 ? "left" : "right"}>
+              <Tilt max={7} className="glass h-full overflow-hidden p-8 sm:p-10">
+                <div className="relative [transform-style:preserve-3d]">
+                  <span className="pointer-events-none absolute -right-3 -top-8 select-none font-display text-[6rem] font-semibold leading-none text-gold/[0.07] [transform:translateZ(-30px)]">
+                    {i === 0 ? "MBA" : "BCA"}
+                  </span>
+                  <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.16em] [transform:translateZ(40px)] ${i === 0 ? "border-coral/50 bg-coral/10 text-coral" : "border-teal/50 bg-teal/10 text-teal"}`}>
+                    <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                    {e.note}
+                  </span>
+                  <h3 className="mt-6 max-w-sm font-display text-[1.9rem] leading-[1.1] tracking-tight [transform:translateZ(50px)]">{e.degree}</h3>
+                  <p className="mt-2 text-lg text-gold [transform:translateZ(35px)]">{e.field}</p>
+                  <div className="mt-8 border-t border-white/10 pt-5 text-sm text-[#aebad0] [transform:translateZ(20px)]">
+                    <p className="font-medium text-ivory">{e.school}</p>
+                    <p className="mt-1 uppercase tracking-[0.14em] text-mute">{e.period}</p>
+                  </div>
+                </div>
+              </Tilt>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------ Certifications (3D coverflow) ------------------------------ */
+
+function Lightbox({ cert, onClose }: { cert: Cert | null; onClose: () => void }) {
+  useEffect(() => {
+    if (!cert) return;
+    lockScroll(true);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", esc);
+    return () => {
+      lockScroll(false);
+      window.removeEventListener("keydown", esc);
+    };
+  }, [cert, onClose]);
+  if (!cert) return null;
+  return (
+    <div className="fixed inset-0 z-[95] flex items-center justify-center bg-[#04070f]/90 p-4 backdrop-blur-xl [perspective:1400px]" onClick={onClose} role="dialog" aria-modal="true" aria-label={cert.title}>
+      <button aria-label="Close" onClick={onClose} className="absolute right-5 top-5 flex h-12 w-12 items-center justify-center rounded-full border border-white/25 transition hover:border-gold hover:text-gold">
+        <IconClose />
+      </button>
+      <figure className="max-w-4xl [animation:lbIn_.7s_cubic-bezier(.2,.8,.2,1)_both]" onClick={(e) => e.stopPropagation()}>
+        <img src={cert.img} alt={`${cert.org} certificate`} className="max-h-[78vh] w-full rounded-xl border border-white/15 bg-white object-contain shadow-[0_60px_120px_-30px_rgba(0,0,0,.95)]" />
+        <figcaption className="mt-5 text-center">
+          <b className="block font-display text-2xl">{cert.org}</b>
+          <span className="text-sm text-mute">{cert.title}</span>
+        </figcaption>
+      </figure>
+    </div>
+  );
+}
+
+export function Certifications() {
+  const [more, setMore] = useState(false);
+  const list = more ? [...CERTS, ...CERTS_MORE] : CERTS;
+  const stage = useRef<HTMLDivElement>(null);
+  const cards = useRef<(HTMLDivElement | null)[]>([]);
+  const st = useRef({ pos: 0, target: 0, down: false, lastX: 0, moved: 0, vel: 0 });
+  const [dim, setDim] = useState({ w: 420 });
+  const [idx, setIdx] = useState(0);
+  const [open, setOpen] = useState<Cert | null>(null);
+  const n = list.length;
+  const nRef = useRef(n);
+  nRef.current = n;
+
+  useEffect(() => {
+    const el = stage.current!;
+    const calc = () => setDim({ w: clampN(el.clientWidth * 0.62, 250, 470) });
+    calc();
+    const ro = new ResizeObserver(calc);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    let raf = 0;
+    let last = -1;
+    const w = dim.w;
+    const loop = () => {
+      const s = st.current;
+      if (!s.down) s.pos += (s.target - s.pos) * 0.1;
+      cards.current.forEach((c, i) => {
+        if (!c) return;
+        const o = i - s.pos;
+        const ax = Math.abs(o);
+        const sign = Math.sign(o);
+        const tx = ax <= 1 ? o * w * 0.66 : sign * (w * 0.66 + (ax - 1) * w * 0.26);
+        const tz = -Math.min(ax, 3) * 170;
+        const ry = clampN(-o * 44, -62, 62);
+        const sc = 1 - Math.min(ax, 3) * 0.05;
+        const op = clampN(1.15 - ax * 0.3, 0, 1);
+        c.style.transform = `translate(-50%,-50%) translate3d(${tx.toFixed(1)}px,0,${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        c.style.opacity = op.toFixed(3);
+        c.style.zIndex = String(Math.round(100 - ax * 10));
+        c.style.pointerEvents = op < 0.05 ? "none" : "auto";
+        c.style.filter = ax < 0.5 ? "none" : `brightness(${(1 - Math.min(ax, 2.5) * 0.18).toFixed(2)})`;
+      });
+      const k = clampN(Math.round(s.target), 0, nRef.current - 1);
+      if (k !== last) {
+        last = k;
+        setIdx(k);
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [dim.w]);
+
+  useEffect(() => {
+    st.current.target = clampN(st.current.target, 0, n - 1);
+  }, [n]);
+
+  const step = (d: number) => {
+    const s = st.current;
+    s.target = clampN(Math.round(s.target) + d, 0, nRef.current - 1);
+  };
+
+  const onDown = (e: React.PointerEvent) => {
+    const s = st.current;
+    s.down = true;
+    s.lastX = e.clientX;
+    s.moved = 0;
+    s.vel = 0;
+    // NOTE: no pointer capture yet — it would retarget the click away from the card.
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const s = st.current;
+    if (!s.down) return;
+    const dx = e.clientX - s.lastX;
+    s.lastX = e.clientX;
+    const was = s.moved;
+    s.moved += Math.abs(dx);
+    if (was <= 6 && s.moved > 6) (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    const dp = -dx / (dim.w * 0.6);
+    s.pos = clampN(s.pos + dp, -0.3, nRef.current - 0.7);
+    s.vel = dp;
+    s.target = s.pos;
+  };
+  const onUp = () => {
+    const s = st.current;
+    if (!s.down) return;
+    s.down = false;
+    s.target = clampN(Math.round(s.pos + s.vel * 6), 0, nRef.current - 1);
+  };
+  const click = (i: number) => {
+    const s = st.current;
+    if (s.moved > 8) return;
+    if (Math.abs(i - s.pos) < 0.5) setOpen(list[i]);
+    else s.target = i;
+  };
+
+  return (
+    <section id="certifications" className="section overflow-hidden">
+      <div className="wrap">
+        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+          <SectionHead label="Certifications">
+            Priority <em>certifications</em>
+          </SectionHead>
+          <Reveal delay={150}>
+            <div className="flex items-center gap-4">
+              <button onClick={() => step(-1)} aria-label="Previous certificate" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 transition hover:border-gold hover:bg-gold/10 hover:text-gold">
+                <IconChevron dir="left" />
+              </button>
+              <button onClick={() => step(1)} aria-label="Next certificate" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 transition hover:border-gold hover:bg-gold/10 hover:text-gold">
+                <IconChevron />
+              </button>
+              <span className="ml-2 font-display text-lg text-mute">
+                <b className="text-2xl text-ivory">{String(idx + 1).padStart(2, "0")}</b> / {String(n).padStart(2, "0")}
+              </span>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+
+      <div
+        ref={stage}
+        tabIndex={0}
+        aria-label="Certificates"
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") step(1);
+          if (e.key === "ArrowLeft") step(-1);
+          if (e.key === "Enter") setOpen(list[Math.round(st.current.target)]);
+        }}
+        className="relative mt-12 cursor-grab touch-pan-y select-none outline-none active:cursor-grabbing"
+        style={{ height: dim.w * 0.74 + 150, perspective: 1500 }}
+      >
+        <div className="pointer-events-none absolute inset-x-0 bottom-4 mx-auto h-20 w-[60%] rounded-[50%] bg-gold/15 blur-3xl" />
+        {list.map((c, i) => (
+          <div
+            key={c.img}
+            ref={(el) => {
+              cards.current[i] = el;
+            }}
+            onClick={() => click(i)}
+            className="absolute left-1/2 top-[42%]"
+            style={{ width: dim.w, transformStyle: "preserve-3d", willChange: "transform, opacity" }}
+          >
+            <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#0c1528] shadow-[0_50px_80px_-30px_rgba(0,0,0,.95)]">
+              <img src={c.img} alt={`${c.org} — ${c.title}`} draggable={false} loading="lazy" className="aspect-[4/3] w-full bg-white object-cover" />
+              <div className="border-t border-gold/30 bg-gradient-to-b from-[#142340] to-[#0c1528] px-5 py-4">
+                <b className="block truncate text-[0.95rem]">{c.org}</b>
+                <span className="mt-0.5 block truncate text-xs text-mute">{c.title}</span>
+              </div>
+            </div>
+            {/* reflection */}
+            <div
+              className="pointer-events-none absolute left-0 right-0 top-full mt-3 h-24 overflow-hidden rounded-2xl opacity-25"
+              style={{ transform: "scaleY(-1)", WebkitMaskImage: "linear-gradient(to top, rgba(0,0,0,.6), transparent 70%)", maskImage: "linear-gradient(to top, rgba(0,0,0,.6), transparent 70%)" }}
+            >
+              <img src={c.img} alt="" className="aspect-[4/3] w-full object-cover" />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="wrap mt-4 flex flex-col items-center gap-5">
+        <p className="text-xs uppercase tracking-[0.25em] text-mute">Drag · click the centre card to enlarge</p>
+        <button onClick={() => setMore((m) => !m)} aria-expanded={more} className="btn btn-ghost">
+          {more ? "Show fewer certifications" : `Additional Certifications (+${CERTS_MORE.length})`}
+        </button>
+      </div>
+      <Lightbox cert={open} onClose={() => setOpen(null)} />
+    </section>
+  );
+}
