@@ -57,21 +57,49 @@ export function Tilt({
   style?: CSSProperties;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const rectRef = useRef<DOMRect | null>(null);
+  const rafRef = useRef(0);
+  const ptrRef = useRef({ x: 0, y: 0 });
+
+  useEffect(() => () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+  }, []);
+
+  const enter = (e: RPE<HTMLDivElement>) => {
+    if (e.pointerType !== "touch" && ref.current) {
+      rectRef.current = ref.current.getBoundingClientRect();
+    }
+    onHover?.(true);
+  };
   const move = (e: RPE<HTMLDivElement>) => {
     if (e.pointerType === "touch") return;
-    const el = ref.current!;
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    el.style.transform = `perspective(1100px) rotateX(${(0.5 - py) * max * 2}deg) rotateY(${(px - 0.5) * max * 2}deg) scale3d(${scale},${scale},${scale})`;
-    el.style.setProperty("--gx", `${px * 100}%`);
-    el.style.setProperty("--gy", `${py * 100}%`);
-    el.classList.add("is-active");
+    ptrRef.current.x = e.clientX;
+    ptrRef.current.y = e.clientY;
+    if (rafRef.current) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = 0;
+      const el = ref.current;
+      if (!el) return;
+      const r = rectRef.current ?? (rectRef.current = el.getBoundingClientRect());
+      const px = (ptrRef.current.x - r.left) / Math.max(1, r.width);
+      const py = (ptrRef.current.y - r.top) / Math.max(1, r.height);
+      el.style.transform = `perspective(1100px) rotateX(${(0.5 - py) * max * 2}deg) rotateY(${(px - 0.5) * max * 2}deg) scale3d(${scale},${scale},${scale})`;
+      el.style.setProperty("--gx", `${px * 100}%`);
+      el.style.setProperty("--gy", `${py * 100}%`);
+      el.classList.add("is-active");
+    });
   };
   const leave = () => {
-    const el = ref.current!;
-    el.style.transform = "";
-    el.classList.remove("is-active");
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
+    rectRef.current = null;
+    const el = ref.current;
+    if (el) {
+      el.style.transform = "";
+      el.classList.remove("is-active");
+    }
     onHover?.(false);
   };
   return (
@@ -80,7 +108,7 @@ export function Tilt({
       className={`tilt ${className}`}
       style={style}
       onPointerMove={move}
-      onPointerEnter={() => onHover?.(true)}
+      onPointerEnter={enter}
       onPointerLeave={leave}
     >
       {children}

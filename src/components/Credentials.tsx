@@ -121,6 +121,7 @@ export function Certifications() {
   const list = more ? [...CERTS, ...CERTS_MORE] : CERTS;
   const stage = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
+  const scrims = useRef<(HTMLDivElement | null)[]>([]);
   const st = useRef({ pos: 0, target: 0, down: false, lastX: 0, moved: 0, vel: 0 });
   const wakeRef = useRef<(() => void) | null>(null);
   const visRef = useRef(false);
@@ -158,6 +159,7 @@ export function Certifications() {
     let raf = 0;
     let alive = true;
     let last = -1;
+    let lastT = performance.now();
     const w = dim.w;
     const draw = () => {
       const s = st.current;
@@ -175,7 +177,10 @@ export function Certifications() {
         c.style.opacity = op.toFixed(2);
         c.style.zIndex = String(Math.round(100 - ax * 10));
         c.style.pointerEvents = op < 0.05 ? "none" : "auto";
-        c.style.filter = ax < 0.4 ? "none" : `brightness(${(1 - Math.min(ax, 2.5) * 0.18).toFixed(2)})`;
+        const scrim = scrims.current[i];
+        if (scrim) {
+          scrim.style.opacity = (ax < 0.4 ? 0 : Math.min(ax, 2.5) * 0.18).toFixed(2);
+        }
       });
       const k = clampN(Math.round(s.target), 0, nRef.current - 1);
       if (k !== last) {
@@ -183,11 +188,14 @@ export function Certifications() {
         setIdx(k);
       }
     };
-    const loop = () => {
+    const loop = (t: number) => {
       raf = 0;
       if (!alive) return;
+      const dt = Math.min(0.05, Math.max(0.001, (t - lastT) / 1000));
+      lastT = t;
       const s = st.current;
-      if (!s.down) s.pos += (s.target - s.pos) * 0.11;
+      // Frame-rate-independent damping (matches 0.11 @ 60Hz across 60/90/120/144Hz)
+      if (!s.down) s.pos += (s.target - s.pos) * (1 - Math.exp(-7.0 * dt));
       draw();
       const settled = !s.down && Math.abs(s.target - s.pos) < 0.002;
       if (!settled && (visRef.current || s.down)) {
@@ -199,6 +207,7 @@ export function Certifications() {
     };
     const wake = () => {
       if (!alive || raf) return;
+      lastT = performance.now();
       raf = requestAnimationFrame(loop);
     };
     wakeRef.current = wake;
@@ -312,12 +321,20 @@ export function Certifications() {
             className="absolute left-1/2 top-[42%]"
             style={{ width: dim.w, transformStyle: "preserve-3d", willChange: "transform, opacity" }}
           >
-            <div className="overflow-hidden rounded-[0.7rem] border border-white/15 bg-[#0c1528] shadow-[0_50px_80px_-30px_rgba(0,0,0,.95)]">
+            <div className="relative overflow-hidden rounded-[0.7rem] border border-white/15 bg-[#0c1528] shadow-[0_50px_80px_-30px_rgba(0,0,0,.95)]">
               <img src={c.img} alt={`${c.org} — ${c.title}`} draggable={false} loading="lazy" className="aspect-[4/3] w-full bg-white object-cover" />
               <div className="border-t border-gold/30 bg-gradient-to-b from-[#142340] to-[#0c1528] px-5 py-4">
                 <b className="block truncate text-[0.95rem]">{c.org}</b>
                 <span className="mt-0.5 block truncate text-xs text-mute">{c.title}</span>
               </div>
+              <div
+                ref={(el) => {
+                  scrims.current[i] = el;
+                }}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[#060b16]"
+                style={{ opacity: 0 }}
+              />
             </div>
             {/* reflection */}
             <div

@@ -6,6 +6,7 @@ import { Reveal, SectionHead, useDragRotate } from "./ui";
 
 export default function Skills() {
   const ref = useRef<HTMLDivElement>(null);
+  const vis = useRef(true);
   const { drag, bind, grabbing } = useDragRotate();
   const activeCat = useRef(-1);
   const [hov, setHov] = useState(-1);
@@ -27,8 +28,8 @@ export default function Skills() {
               className={`relative h-[360px] touch-pan-y select-none sm:h-[520px] lg:h-[560px] ${grabbing ? "cursor-grabbing" : "cursor-grab"}`}
               aria-label="Interactive 3D skill sphere"
             >
-              <Stage domRef={ref} cam={[0, 0, 8.2]} fov={40} className="absolute inset-0">
-                <SkillSphere track={ref} drag={drag} activeCat={activeCat} />
+              <Stage domRef={ref} visRef={vis} cam={[0, 0, 8.2]} fov={40} className="absolute inset-0">
+                <SkillSphere track={ref} drag={drag} activeCat={activeCat} visible={vis} />
               </Stage>
               <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 text-[0.65rem] uppercase tracking-[0.3em] text-mute">⟲ Drag to spin</div>
             </div>

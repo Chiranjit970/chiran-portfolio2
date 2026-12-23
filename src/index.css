@@ -103,6 +103,8 @@ body::after {
   pointer-events: none;
   opacity: 0.045;
   transform: translateZ(0);
+  will-change: transform;
+  contain: strict;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
@@ -498,54 +500,89 @@ body::after {
   }
 }
 
-/* ---------- Logo cube ---------- */
-.cube-scene {
-  display: block;
-  width: 22px;
-  height: 22px;
-  perspective: 300px;
-}
-.cube {
-  display: block;
+/* ---------- Logo & Loader CN monogram ---------- */
+.cn-scene {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  perspective: 360px;
+  flex-shrink: 0;
+}
+.cn-scene::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(214, 165, 83, 0.36) 0%, rgba(214, 165, 83, 0.14) 45%, transparent 72%);
+}
+.cn-spin {
+  position: relative;
+  display: block;
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  animation: cubeSpin 9s linear infinite;
+  animation: cnSpin 4.5s linear infinite;
+  will-change: transform;
 }
-.cube i {
+.cn-face {
   position: absolute;
   inset: 0;
-  border: 1px solid rgba(214, 165, 83, 0.95);
-  background: linear-gradient(135deg, rgba(214, 165, 83, 0.35), rgba(214, 165, 83, 0.06));
-  box-shadow: inset 0 0 8px rgba(214, 165, 83, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #f3d28f;
+  text-shadow:
+    0 0 8px rgba(214, 165, 83, 0.72),
+    0 0 18px rgba(214, 165, 83, 0.42);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  user-select: none;
 }
-.cube i:nth-child(1) { transform: rotateY(0deg) translateZ(11px); }
-.cube i:nth-child(2) { transform: rotateY(90deg) translateZ(11px); }
-.cube i:nth-child(3) { transform: rotateY(180deg) translateZ(11px); }
-.cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(11px); }
-.cube i:nth-child(5) { transform: rotateX(90deg) translateZ(11px); }
-.cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(11px); }
-@keyframes cubeSpin {
-  from { transform: rotateX(-24deg) rotateY(0deg); }
-  to { transform: rotateX(-24deg) rotateY(360deg); }
+.cn-face-back {
+  transform: rotateY(180deg);
+}
+.cn-c {
+  display: inline-block;
+  transform: translate(0.03em, -0.22em);
+}
+.cn-n {
+  display: inline-block;
+  transform: translate(-0.03em, 0.18em);
+}
+@keyframes cnSpin {
+  from { transform: rotateX(-16deg) rotateY(0deg); }
+  to { transform: rotateX(-16deg) rotateY(-180deg); }
 }
 
-/* big loader cube */
-.cube-lg {
-  width: 64px;
-  height: 64px;
-  perspective: 600px;
+/* big loader CN monogram (no surrounding box) */
+.cn-lg {
+  width: 84px;
+  height: 76px;
+  perspective: 720px;
 }
-.cube-lg .cube {
-  animation-duration: 4s;
+.cn-lg::before {
+  inset: -20px;
+  background: radial-gradient(circle, rgba(214, 165, 83, 0.42) 0%, rgba(214, 165, 83, 0.16) 44%, transparent 72%);
 }
-.cube-lg .cube i:nth-child(1) { transform: rotateY(0deg) translateZ(32px); }
-.cube-lg .cube i:nth-child(2) { transform: rotateY(90deg) translateZ(32px); }
-.cube-lg .cube i:nth-child(3) { transform: rotateY(180deg) translateZ(32px); }
-.cube-lg .cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(32px); }
-.cube-lg .cube i:nth-child(5) { transform: rotateX(90deg) translateZ(32px); }
-.cube-lg .cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(32px); }
+.cn-lg .cn-spin {
+  animation-duration: 2.2s;
+}
+.cn-lg .cn-face {
+  font-size: 46px;
+  text-shadow:
+    0 0 14px rgba(214, 165, 83, 0.85),
+    0 0 30px rgba(214, 165, 83, 0.5),
+    0 0 48px rgba(184, 134, 63, 0.28);
+}
 
 /* ---------- Tilt cards ---------- */
 .tilt {
@@ -575,11 +612,15 @@ body::after {
 .marquee {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: marquee 38s linear infinite;
 }
 .marquee.rev {
   animation-direction: reverse;
   animation-duration: 46s;
+}
+.marquee-paused .marquee {
+  animation-play-state: paused;
 }
 @keyframes marquee {
   to {

@@ -11,6 +11,7 @@ export default function Experience() {
   const stage = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
+  const scrims = useRef<(HTMLDivElement | null)[]>([]);
   const st = useRef({ angle: 0, target: 0, down: false, lastX: 0, vel: 0 });
   const auto = useRef({ hover: false, visible: false, touched: false });
   const wakeRef = useRef<(() => void) | null>(null);
@@ -47,6 +48,7 @@ export default function Experience() {
     let raf = 0;
     let alive = true;
     let last = -1;
+    let lastT = performance.now();
     let prevAngle = Number.NaN;
     const draw = () => {
       const s = st.current;
@@ -60,8 +62,11 @@ export default function Experience() {
           const o = 0.18 + 0.82 * Math.pow(Math.max(0, (f + 1) / 2), 2.4);
           c.style.opacity = o.toFixed(2);
           c.style.pointerEvents = f > 0.6 ? "auto" : "none";
-          const br = (0.52 + 0.48 * Math.max(0, f)).toFixed(2);
-          c.style.filter = f > 0.96 ? "none" : `brightness(${br})`;
+          const sc = scrims.current[i];
+          if (sc) {
+            const dimOp = f > 0.96 ? 0 : 0.48 * (1 - Math.max(0, f));
+            sc.style.opacity = dimOp.toFixed(2);
+          }
         });
       }
       const idx = (((Math.round(-s.target / STEP) % N) + N) % N) as number;
@@ -70,11 +75,14 @@ export default function Experience() {
         setActive(idx);
       }
     };
-    const loop = () => {
+    const loop = (t: number) => {
       raf = 0;
       if (!alive) return;
+      const dt = Math.min(0.05, Math.max(0.001, (t - lastT) / 1000));
+      lastT = t;
       const s = st.current;
-      if (!s.down) s.angle += (s.target - s.angle) * 0.095;
+      // Frame-rate-independent damping (matches 0.095 @ 60Hz across 60/90/120/144Hz)
+      if (!s.down) s.angle += (s.target - s.angle) * (1 - Math.exp(-6.0 * dt));
       draw();
       const settled = !s.down && Math.abs(s.target - s.angle) < 0.04;
       if (!settled && (auto.current.visible || s.down)) {
@@ -86,6 +94,7 @@ export default function Experience() {
     };
     const wake = () => {
       if (!alive || raf) return;
+      lastT = performance.now();
       raf = requestAnimationFrame(loop);
     };
     wakeRef.current = wake;
@@ -239,6 +248,14 @@ export default function Experience() {
                     ))}
                   </ul>
                 )}
+                <div
+                  ref={(el) => {
+                    scrims.current[i] = el;
+                  }}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-[1.7rem] bg-[#060b16]"
+                  style={{ opacity: 0 }}
+                />
               </div>
             </div>
           ))}

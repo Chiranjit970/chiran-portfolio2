@@ -1,16 +1,19 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
-import { GOLD, GOLD_BRIGHT, damp, rng } from "./common";
+import { GOLD, GOLD_BRIGHT, clampDt, damp, rng } from "./common";
 import { mouse } from "../lib/store";
 
 type HoverRef = { current: boolean };
+type VisRef = { current: boolean };
 
-function useSway(root: React.RefObject<THREE.Group>, hover: HoverRef, tiltX = 0.38) {
+function useSway(root: React.RefObject<THREE.Group>, hover: HoverRef, tiltX = 0.38, visible?: VisRef) {
   const spin = useRef(0);
   const speed = useRef(0.3);
-  useFrame((_, dt) => {
+  useFrame((_, rawDt) => {
+    if (visible && !visible.current) return;
+    const dt = clampDt(rawDt);
     speed.current = damp(speed.current, hover.current ? 1.2 : 0.3, 3, dt);
     spin.current += speed.current * dt;
     root.current.rotation.y = spin.current + mouse.sx * 0.2;
@@ -20,11 +23,11 @@ function useSway(root: React.RefObject<THREE.Group>, hover: HoverRef, tiltX = 0.
 
 /* ---------------- PG Locator: tiny city + map pin ---------------- */
 
-export function PinCity({ hover }: { hover: HoverRef }) {
+export function PinCity({ hover, visible }: { hover: HoverRef; visible?: VisRef }) {
   const root = useRef<THREE.Group>(null!);
   const pin = useRef<THREE.Group>(null!);
   const ripples = useRef<(THREE.Mesh | null)[]>([]);
-  useSway(root, hover);
+  useSway(root, hover, 0.38, visible);
   const buildings = useMemo(() => {
     const r = rng(5);
     return Array.from({ length: 16 }, (_, i) => ({
@@ -35,6 +38,7 @@ export function PinCity({ hover }: { hover: HoverRef }) {
     }));
   }, []);
   useFrame((s) => {
+    if (visible && !visible.current) return;
     const t = s.clock.elapsedTime;
     pin.current.position.y = 1.55 + Math.sin(t * 2) * 0.12 + (hover.current ? 0.2 : 0);
     ripples.current.forEach((m, i) => {
@@ -99,10 +103,10 @@ export function PinCity({ hover }: { hover: HoverRef }) {
 
 /* ---------------- Café: cup + steam ---------------- */
 
-export function Cup({ hover }: { hover: HoverRef }) {
+export function Cup({ hover, visible }: { hover: HoverRef; visible?: VisRef }) {
   const root = useRef<THREE.Group>(null!);
   const steam = useRef<(THREE.Mesh | null)[]>([]);
-  useSway(root, hover, 0.3);
+  useSway(root, hover, 0.3, visible);
   const cupGeo = useMemo(
     () =>
       new THREE.LatheGeometry(
@@ -137,7 +141,15 @@ export function Cup({ hover }: { hover: HoverRef }) {
       ),
     [],
   );
+  useEffect(
+    () => () => {
+      cupGeo.dispose();
+      saucerGeo.dispose();
+    },
+    [cupGeo, saucerGeo],
+  );
   useFrame((s) => {
+    if (visible && !visible.current) return;
     const t = s.clock.elapsedTime;
     steam.current.forEach((m, i) => {
       if (!m) return;
@@ -186,11 +198,13 @@ export function Cup({ hover }: { hover: HoverRef }) {
 
 /* ---------------- Discovery: cards + magnifier ---------------- */
 
-export function Lens({ hover }: { hover: HoverRef }) {
+export function Lens({ hover, visible }: { hover: HoverRef; visible?: VisRef }) {
   const root = useRef<THREE.Group>(null!);
   const lens = useRef<THREE.Group>(null!);
   const cards = useRef<(THREE.Group | null)[]>([]);
-  useFrame((s, dt) => {
+  useFrame((s, rawDt) => {
+    if (visible && !visible.current) return;
+    const dt = clampDt(rawDt);
     const t = s.clock.elapsedTime;
     // sway (not spin): the cards' fronts must always face the viewer
     root.current.rotation.y = damp(root.current.rotation.y, -0.3 + Math.sin(t * (hover.current ? 1.2 : 0.6)) * 0.45 + mouse.sx * 0.2, 4, dt);
@@ -243,15 +257,16 @@ export function Lens({ hover }: { hover: HoverRef }) {
 
 /* ---------------- Finance: coin stack ---------------- */
 
-export function Coins({ hover }: { hover: HoverRef }) {
+export function Coins({ hover, visible }: { hover: HoverRef; visible?: VisRef }) {
   const root = useRef<THREE.Group>(null!);
   const flip = useRef<THREE.Group>(null!);
-  useSway(root, hover, 0.3);
+  useSway(root, hover, 0.3, visible);
   const stack = useMemo(() => {
     const r = rng(12);
     return Array.from({ length: 7 }, (_, i) => ({ y: i * 0.17, x: (r() - 0.5) * 0.07, z: (r() - 0.5) * 0.07, ry: r() * 3 }));
   }, []);
   useFrame((s) => {
+    if (visible && !visible.current) return;
     const t = s.clock.elapsedTime;
     flip.current.position.y = 1.85 + Math.sin(t * 1.6) * 0.15;
     flip.current.rotation.x = t * (hover.current ? 5 : 2.2);

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { SKILLS } from "../data";
-import { clamp, damp, makeLabel, useElementSize, useFontsReady } from "./common";
+import { clamp, clampDt, damp, makeLabel, useElementSize, useFontsReady } from "./common";
 import { mouse } from "../lib/store";
 
 export type DragState = { down: boolean; dx: number; dy: number };
@@ -17,10 +17,12 @@ export default function SkillSphere({
   track,
   drag,
   activeCat,
+  visible,
 }: {
   track: RefObject<HTMLDivElement | null>;
   drag: RefObject<DragState>;
   activeCat: { current: number };
+  visible?: RefObject<boolean>;
 }) {
   const fonts = useFontsReady();
   const sizeRef = useElementSize(track);
@@ -79,9 +81,19 @@ export default function SkillSphere({
     return t;
   }, []);
 
+  useEffect(
+    () => () => {
+      dotsGeo.dispose();
+      glowTex.dispose();
+    },
+    [dotsGeo, glowTex],
+  );
+
   const v = useMemo(() => new THREE.Vector3(), []);
 
-  useFrame((_, dt) => {
+  useFrame((_, rawDt) => {
+    if (visible && !visible.current) return;
+    const dt = clampDt(rawDt);
     const { w, h } = sizeRef.current;
     if (w && h) {
       const aspect = w / Math.max(1, h);

@@ -3,17 +3,24 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { STEPS } from "../data";
 import { mouse } from "../lib/store";
-import { clamp, damp, makeLabel, useElementSize, useFontsReady } from "./common";
+import { clamp, clampDt, damp, makeLabel, useElementSize, useFontsReady } from "./common";
 
 const N = STEPS.length;
 const SEG = 220;
 const RAD = 10;
 
 /** A glowing path with five stations. Work items drift through it: messy before the active step, orderly after. */
-export default function ProcessScene({ active, track }: { active: { current: number }; track: RefObject<HTMLDivElement | null> }) {
+export default function ProcessScene({
+  active,
+  track,
+  visible,
+}: {
+  active: { current: number };
+  track: RefObject<HTMLDivElement | null>;
+  visible?: RefObject<boolean>;
+}) {
   const fit = useRef<THREE.Group>(null!);
   const root = useRef<THREE.Group>(null!);
-  const litGeo = useRef<THREE.TubeGeometry>(null!);
   const token = useRef<THREE.Mesh>(null!);
   const tokenGlow = useRef<THREE.Sprite>(null!);
   const nodeRefs = useRef<(THREE.Group | null)[]>([]);
@@ -80,7 +87,9 @@ export default function ProcessScene({ active, track }: { active: { current: num
   const colDim = useMemo(() => new THREE.Color("#2b456f"), []);
   const colBright = useMemo(() => new THREE.Color("#e6a938"), []);
 
-  useFrame((s, dt) => {
+  useFrame((s, rawDt) => {
+    if (visible && !visible.current) return;
+    const dt = clampDt(rawDt);
     const t = s.clock.elapsedTime;
     const a = active.current;
     const { w, h } = sizeRef.current;
@@ -95,7 +104,6 @@ export default function ProcessScene({ active, track }: { active: { current: num
     // reveal lit tube up to progress
     const count = Math.floor(p * SEG) * RAD * 6;
     lit.setDrawRange(0, Math.max(0, count));
-    litGeo.current = lit;
 
     curve.getPointAt(p, tmp);
     token.current.position.copy(tmp);
@@ -120,6 +128,7 @@ export default function ProcessScene({ active, track }: { active: { current: num
     });
 
     // work items: scattered before the active step, aligned after
+    const itemLerp = 1 - Math.exp(-9.5 * dt);
     itemRefs.current.forEach((m, i) => {
       if (!m) return;
       const it = items[i];
@@ -134,7 +143,7 @@ export default function ProcessScene({ active, track }: { active: { current: num
       );
       m.rotation.set(t * messy * 2 + it.seed, t * messy * 1.5, 0);
       const mat = m.material as THREE.MeshStandardMaterial;
-      mat.color.lerp(messy > 0.5 ? colCoral : colGold, 0.15);
+      mat.color.lerp(messy > 0.5 ? colCoral : colGold, itemLerp);
       mat.emissive.copy(mat.color);
     });
 

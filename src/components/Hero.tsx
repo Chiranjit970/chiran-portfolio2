@@ -10,6 +10,7 @@ const HEADLINE: { w: string; em?: boolean }[] = [{ w: "I" }, { w: "improve" }, {
 
 export default function Hero() {
   const ref = useRef<HTMLDivElement>(null);
+  const vis = useRef(true);
   const socials = [
     { href: LINKS.instagram, label: "Instagram", icon: <IconInstagram /> },
     { href: LINKS.linkedin, label: "LinkedIn", icon: <IconLinkedin /> },
@@ -25,8 +26,8 @@ export default function Hero() {
   return (
     <section id="hero" className="relative min-h-screen overflow-hidden">
       {/* the 3D stage: full-bleed on desktop, below the copy on mobile */}
-      <Stage domRef={ref} cam={[0, 0, 10]} fov={40} className="absolute inset-x-0 bottom-0 z-0 h-[400px] sm:h-[470px] lg:inset-0 lg:h-auto">
-        <HeroScene track={ref} />
+      <Stage domRef={ref} visRef={vis} cam={[0, 0, 10]} fov={40} className="absolute inset-x-0 bottom-0 z-0 h-[400px] sm:h-[470px] lg:inset-0 lg:h-auto">
+        <HeroScene track={ref} visible={vis} />
       </Stage>
 
       <div className="wrap relative z-10 flex min-h-screen flex-col justify-center pb-[410px] pt-28 sm:pb-[480px] sm:pt-32 lg:pb-16">

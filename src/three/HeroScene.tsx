@@ -4,7 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import avatarUrl from "../assets/avatar-fade.webp";
 import { flags, hero, intro, mouse, scroll } from "../lib/store";
-import { clamp, damp, makeLabel, rng, useElementSize, useFontsReady, useViewPointer } from "./common";
+import { clamp, clampDt, damp, makeLabel, rng, useElementSize, useFontsReady, useViewPointer } from "./common";
 
 const FOV = 40;
 const CAM_Z = 10;
@@ -129,7 +129,17 @@ function buildParticles(n: number) {
   return g;
 }
 
-function Particles({ mixRef, mouseRef, explode }: { mixRef: RefObject<number>; mouseRef: RefObject<THREE.Vector3>; explode: RefObject<number> }) {
+function Particles({
+  mixRef,
+  mouseRef,
+  explode,
+  visible,
+}: {
+  mixRef: RefObject<number>;
+  mouseRef: RefObject<THREE.Vector3>;
+  explode: RefObject<number>;
+  visible?: RefObject<boolean>;
+}) {
   const mat = useRef<THREE.ShaderMaterial>(null!);
   const geo = useMemo(() => buildParticles(flags.mobile ? 3800 : 7600), []);
   useEffect(() => () => geo.dispose(), [geo]);
@@ -147,6 +157,7 @@ function Particles({ mixRef, mouseRef, explode }: { mixRef: RefObject<number>; m
     [],
   );
   useFrame((s) => {
+    if (visible && !visible.current) return;
     const u = mat.current.uniforms;
     u.uMix.value = mixRef.current!;
     u.uTime.value = s.clock.elapsedTime;
@@ -218,7 +229,7 @@ const GLOW_FRAG = /* glsl */ `
   }
 `;
 
-function Avatar() {
+function Avatar({ visible }: { visible?: RefObject<boolean> }) {
   const gl = useThree((s) => s.gl);
   const tex = useTexture(avatarUrl);
   useEffect(() => {
@@ -238,7 +249,9 @@ function Avatar() {
     [tex],
   );
   const gu = useMemo(() => ({ uTime: { value: 0 }, uIn: { value: 0 } }), []);
-  useFrame((s, dt) => {
+  useFrame((s, rawDt) => {
+    if (visible && !visible.current) return;
+    const dt = clampDt(rawDt);
     const t = s.clock.elapsedTime;
     outline.current.uniforms.uPulse.value = 0.75 + Math.sin(t * 1.6) * 0.2;
     glow.current.uniforms.uTime.value = t;
@@ -283,7 +296,7 @@ function Avatar() {
 
 const CHIPS = ["Operations", "Process", "AI", "Automation", "Data", "Workflow", "Systems"];
 
-function Orbit() {
+function Orbit({ visible }: { visible?: RefObject<boolean> }) {
   const fonts = useFontsReady();
   const refs = useRef<(THREE.Sprite | null)[]>([]);
   const tokens = useRef<(THREE.Mesh | null)[]>([]);
@@ -305,6 +318,7 @@ function Orbit() {
 
   const R = 3.05;
   useFrame((s) => {
+    if (visible && !visible.current) return;
     const t = s.clock.elapsedTime * 0.32;
     refs.current.forEach((sp, i) => {
       if (!sp) return;
@@ -358,17 +372,19 @@ function Orbit() {
 /* Composition                                                         */
 /* ------------------------------------------------------------------ */
 
-export default function HeroScene({ track }: { track: RefObject<HTMLDivElement | null> }) {
+export default function HeroScene({ track, visible }: { track: RefObject<HTMLDivElement | null>; visible?: RefObject<boolean> }) {
   const root = useRef<THREE.Group>(null!);
   const tilt = useRef<THREE.Group>(null!);
   const mixRef = useRef(0);
   const explode = useRef(0);
   const mouseRef = useRef(new THREE.Vector3());
-  const vp = useViewPointer(track);
+  const vp = useViewPointer(track, visible);
   const sizeRef = useElementSize(track);
   const tmp = useMemo(() => new THREE.Vector3(), []);
 
-  useFrame((s, dt) => {
+  useFrame((s, rawDt) => {
+    if (visible && !visible.current) return;
+    const dt = clampDt(rawDt);
     const { w, h } = sizeRef.current;
     if (!w || !h) return;
     const aspect = w / Math.max(1, h);
@@ -406,9 +422,9 @@ export default function HeroScene({ track }: { track: RefObject<HTMLDivElement |
   return (
     <group ref={root}>
       <group ref={tilt}>
-        <Avatar />
-        <Particles mixRef={mixRef} mouseRef={mouseRef} explode={explode} />
-        <Orbit />
+        <Avatar visible={visible} />
+        <Particles mixRef={mixRef} mouseRef={mouseRef} explode={explode} visible={visible} />
+        <Orbit visible={visible} />
       </group>
     </group>
   );

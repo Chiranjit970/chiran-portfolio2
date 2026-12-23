@@ -8,14 +8,15 @@ import { Reveal, SectionHead, Tilt, useHoverRef } from "./ui";
 function ServiceCard({ i }: { i: number }) {
   const s = SERVICES[i];
   const h = useHoverRef();
+  const vis = useRef(true);
   const Obj = [Gears, Bars, Neural, Lattice][i];
   return (
     <Reveal delay={i * 110} className="h-full">
       <Tilt max={8} onHover={h.set} className="card3d-cream group h-full">
         <div className="relative [transform-style:preserve-3d]">
           <div className="absolute right-5 top-4 z-10 font-display text-5xl text-[#162133]/[0.08] [transform:translateZ(40px)]">0{i + 1}</div>
-          <Stage cam={[0, 0, 6.2]} fov={38} className="h-52 w-full">
-            <Obj hover={h.ref} />
+          <Stage visRef={vis} cam={[0, 0, 6.2]} fov={38} className="h-52 w-full">
+            <Obj hover={h.ref} visible={vis} />
           </Stage>
           <div className="px-6 pb-7 [transform:translateZ(30px)]">
             <h3 className="font-display text-[1.65rem] leading-tight tracking-tight text-[#162133]">{s.title}</h3>
@@ -53,6 +54,7 @@ export function Process() {
   const ref = useRef(0);
   const items = useRef<(HTMLLIElement | null)[]>([]);
   const stageRef = useRef<HTMLDivElement>(null);
+  const vis = useRef(true);
   ref.current = active;
 
   useEffect(() => {
@@ -81,8 +83,8 @@ export function Process() {
         <div className="mt-14 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
           <div className="lg:sticky lg:top-24 lg:h-[72vh]">
             <div className="card3d-cream relative h-[340px] overflow-hidden sm:h-[420px] lg:h-full">
-              <Stage domRef={stageRef} cam={[0, 0, 8.2]} fov={40} className="absolute inset-0">
-                <ProcessScene active={ref} track={stageRef} />
+              <Stage domRef={stageRef} visRef={vis} cam={[0, 0, 8.2]} fov={40} className="absolute inset-0">
+                <ProcessScene active={ref} track={stageRef} visible={vis} />
               </Stage>
               <div className="pointer-events-none absolute left-5 top-5 flex items-center gap-3 text-[0.68rem] font-semibold uppercase tracking-[0.25em] text-[#8c6116]">
                 <span className="dot-pulse h-2 w-2 rounded-full bg-[#8c6116] text-[#8c6116]" />

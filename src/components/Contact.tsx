@@ -125,6 +125,7 @@ export function Archive() {
 
 export function Contact() {
   const ref = useRef<HTMLDivElement>(null);
+  const vis = useRef(true);
   const { drag, bind, grabbing } = useDragRotate();
   const links = [
     { href: LINKS.linkedin, label: "Connect on LinkedIn", icon: <IconLinkedin />, ext: true },
@@ -197,8 +198,8 @@ export function Contact() {
                 className={`relative h-[350px] touch-pan-y select-none sm:h-[520px] lg:h-[560px] ${grabbing ? "cursor-grabbing" : "cursor-grab"}`}
                 aria-label="Interactive 3D globe centred on Guwahati, India"
               >
-                <Stage domRef={ref} cam={[0, 0, 8.6]} fov={40} className="absolute inset-0">
-                  <Globe track={ref} drag={drag} />
+                <Stage domRef={ref} visRef={vis} cam={[0, 0, 8.6]} fov={40} className="absolute inset-0">
+                  <Globe track={ref} drag={drag} visible={vis} />
                 </Stage>
               </div>
               <div className="glass mx-auto -mt-6 flex max-w-sm items-center gap-4 px-5 py-4">

@@ -19,6 +19,25 @@ export function useActiveSection(ids: string[]) {
   return active;
 }
 
+/* ------------------------------ Monogram ------------------------------ */
+
+function Monogram({ size = "sm" }: { size?: "sm" | "lg" }) {
+  return (
+    <span className={`cn-scene ${size === "lg" ? "cn-lg" : ""}`} aria-hidden="true">
+      <span className="cn-spin">
+        <span className="cn-face">
+          <span className="cn-c">C</span>
+          <span className="cn-n">N</span>
+        </span>
+        <span className="cn-face cn-face-back">
+          <span className="cn-c">C</span>
+          <span className="cn-n">N</span>
+        </span>
+      </span>
+    </span>
+  );
+}
+
 /* ------------------------------ Loader ------------------------------ */
 
 export function Loader() {
@@ -62,16 +81,7 @@ export function Loader() {
         pointerEvents: leaving ? "none" : "auto",
       }}
     >
-      <div className="cube-scene cube-lg">
-        <div className="cube">
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-      </div>
+      <Monogram size="lg" />
       <p className="mt-14 font-display text-3xl tracking-tight">
         Chiran <em className="text-gold">Nath</em>
       </p>
@@ -131,16 +141,7 @@ export function Nav() {
             }}
             className="flex items-center gap-3"
           >
-            <span className="cube-scene">
-              <span className="cube">
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-            </span>
+            <Monogram />
             <span className="font-display text-lg tracking-tight">Chiran Nath</span>
           </a>
           <ul className="hidden items-center gap-1 lg:flex">

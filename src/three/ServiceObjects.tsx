@@ -3,10 +3,11 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { GOLD, GOLD_BRIGHT, NAVY, damp, rng } from "./common";
+import { GOLD, GOLD_BRIGHT, NAVY, clampDt, damp, rng } from "./common";
 import { mouse } from "../lib/store";
 
 type HoverRef = { current: boolean };
+type VisRef = { current: boolean };
 
 /* ------------------------------ Gears ------------------------------ */
 
@@ -43,7 +44,7 @@ function makeGear(teeth: number, ro: number, ri: number, hole: number, depth: nu
   return g;
 }
 
-export function Gears({ hover }: { hover: HoverRef }) {
+export function Gears({ hover, visible }: { hover: HoverRef; visible?: VisRef }) {
   const root = useRef<THREE.Group>(null!);
   const a = useRef<THREE.Group>(null!);
   const b = useRef<THREE.Group>(null!);
@@ -54,7 +55,9 @@ export function Gears({ hover }: { hover: HoverRef }) {
   const speed = useRef(0.5);
   const rot = useRef(0);
   useEffect(() => () => [g1, g2, g3].forEach((g) => g.dispose()), [g1, g2, g3]);
-  useFrame((s, dt) => {
+  useFrame((s, rawDt) => {
+    if (visible && !visible.current) return;
+    const dt = clampDt(rawDt);
     speed.current = damp(speed.current, hover.current ? 2.1 : 0.55, 3, dt);
     rot.current += speed.current * dt;
     a.current.rotation.z = rot.current;
@@ -95,13 +98,15 @@ export function Gears({ hover }: { hover: HoverRef }) {
 const SORTED = [0.55, 0.92, 1.28, 1.68, 2.12, 2.6];
 const SHUFFLED = [1.68, 0.55, 2.6, 0.92, 2.12, 1.28];
 
-export function Bars({ hover }: { hover: HoverRef }) {
+export function Bars({ hover, visible }: { hover: HoverRef; visible?: VisRef }) {
   const root = useRef<THREE.Group>(null!);
   const refs = useRef<(THREE.Mesh | null)[]>([]);
   const cur = useRef(SHUFFLED.slice());
   const ball = useRef<THREE.Mesh>(null!);
   const colors = useMemo(() => SORTED.map((_, i) => new THREE.Color("#2b4a80").lerp(new THREE.Color("#e2b25f"), i / (SORTED.length - 1))), []);
-  useFrame((s, dt) => {
+  useFrame((s, rawDt) => {
+    if (visible && !visible.current) return;
+    const dt = clampDt(rawDt);
     const t = s.clock.elapsedTime;
     const cyc = t % 7;
     const sorted = hover.current || (cyc > 2.2 && cyc < 6.2);
@@ -159,7 +164,7 @@ export function Bars({ hover }: { hover: HoverRef }) {
 
 /* ------------------------------ Neural net ------------------------------ */
 
-export function Neural({ hover }: { hover: HoverRef }) {
+export function Neural({ hover, visible }: { hover: HoverRef; visible?: VisRef }) {
   const root = useRef<THREE.Group>(null!);
   const nodeRefs = useRef<(THREE.Mesh | null)[]>([]);
   const pulseRefs = useRef<(THREE.Mesh | null)[]>([]);
@@ -189,8 +194,11 @@ export function Neural({ hover }: { hover: HoverRef }) {
     const ps = Array.from({ length: 12 }, () => ({ e: Math.floor(r() * es.length), off: r(), sp: 0.5 + r() * 0.5 }));
     return { nodes: ns, edges: es, lineGeo: g, pulses: ps };
   }, []);
+  useEffect(() => () => lineGeo.dispose(), [lineGeo]);
   const nodeCol = ["#c89132", "#14757c", "#1e4b82", "#8c5c12"];
-  useFrame((s, dt) => {
+  useFrame((s, rawDt) => {
+    if (visible && !visible.current) return;
+    const dt = clampDt(rawDt);
     const t = s.clock.elapsedTime;
     speed.current = damp(speed.current, hover.current ? 1.4 : 0.35, 3, dt);
     rotY.current += speed.current * dt;
@@ -242,7 +250,7 @@ export function Neural({ hover }: { hover: HoverRef }) {
 
 /* ------------------------------ Lattice ------------------------------ */
 
-export function Lattice({ hover }: { hover: HoverRef }) {
+export function Lattice({ hover, visible }: { hover: HoverRef; visible?: VisRef }) {
   const root = useRef<THREE.Group>(null!);
   const inst = useRef<THREE.InstancedMesh>(null!);
   const dummy = useMemo(() => new THREE.Object3D(), []);
@@ -264,7 +272,9 @@ export function Lattice({ hover }: { hover: HoverRef }) {
       edge.dispose();
     };
   }, [cells, geo, edge]);
-  useFrame((s, dt) => {
+  useFrame((s, rawDt) => {
+    if (visible && !visible.current) return;
+    const dt = clampDt(rawDt);
     const t = s.clock.elapsedTime;
     spread.current = damp(spread.current, (hover.current ? 0.98 : 0.68) + Math.sin(t * 1.1) * 0.06, 4, dt);
     cells.forEach(([x, y, z], i) => {

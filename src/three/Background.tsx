@@ -1,8 +1,8 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { flags, mouse, scroll } from "../lib/store";
-import { rng, damp } from "./common";
+import { clampDt, rng, damp } from "./common";
 
 /** Camera travels this far (world units) per viewport-height of scrolling. */
 const UNITS_PER_SCREEN = 5.2;
@@ -69,6 +69,7 @@ function Dust() {
     g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
     return { geo: g };
   }, []);
+  useEffect(() => () => geo.dispose(), [geo]);
   useFrame((s) => {
     mat.current.uniforms.uTime.value = s.clock.elapsedTime;
     mat.current.uniforms.uPx.value = s.gl.getPixelRatio();
@@ -129,8 +130,16 @@ function Shapes() {
     const es = gs.map((g) => new THREE.EdgesGeometry(g, 25));
     return { defs: d, geos: gs, edges: es };
   }, []);
+  useEffect(
+    () => () => {
+      geos.forEach((g) => g.dispose());
+      edges.forEach((e) => e.dispose());
+    },
+    [geos, edges],
+  );
 
-  useFrame((s, dt) => {
+  useFrame((s, rawDt) => {
+    const dt = clampDt(rawDt);
     const boost = 1 + Math.min(6, Math.abs(scroll.svel) * 0.012);
     const t = s.clock.elapsedTime;
     refs.current.forEach((g, i) => {
@@ -168,14 +177,14 @@ function Shapes() {
 
 /** Rig: the camera glides down through the world as the page scrolls. */
 function Rig() {
-  useFrame((s, dt) => {
+  useFrame((s, rawDt) => {
+    const dt = clampDt(rawDt);
     const cam = s.camera;
     const targetY = -(scroll.y / Math.max(1, scroll.vh)) * UNITS_PER_SCREEN;
     cam.position.y = damp(cam.position.y, targetY, 8, dt);
     cam.position.x = damp(cam.position.x, mouse.sx * 0.9, 3, dt);
     cam.rotation.y = damp(cam.rotation.y, -mouse.sx * 0.05, 3, dt);
     cam.rotation.x = damp(cam.rotation.x, mouse.sy * 0.03, 3, dt);
-    cam.position.z = 10;
   });
   return null;
 }

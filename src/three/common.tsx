@@ -22,6 +22,7 @@ export function rng(seed: number) {
 export const damp = THREE.MathUtils.damp;
 export const clamp = THREE.MathUtils.clamp;
 export const lerp = THREE.MathUtils.lerp;
+export const clampDt = (dt: number) => (dt > 0.05 ? 0.05 : dt);
 
 export const GOLD = { color: "#e6b762", metalness: 1, roughness: 0.24, envMapIntensity: 1.9 } as const;
 export const GOLD_BRIGHT = { color: "#f7d791", metalness: 1, roughness: 0.16, envMapIntensity: 2 } as const;
@@ -149,12 +150,14 @@ export function useElementSize(ref: RefObject<HTMLElement | null>) {
 /* pointer relative to a DOM tracking element                          */
 /* ------------------------------------------------------------------ */
 
-export function useViewPointer(track?: RefObject<HTMLElement | null>) {
+export function useViewPointer(track?: RefObject<HTMLElement | null>, visible?: RefObject<boolean>) {
   const p = useRef({ x: 0, y: 0, sx: 0, sy: 0, inside: false });
-  useFrame((_, dt) => {
+  useFrame((_, rawDt) => {
+    if (visible && !visible.current) return;
     if (!mouse.moved) return;
     const el = track?.current;
     if (!el) return;
+    const dt = clampDt(rawDt);
     const r = el.getBoundingClientRect();
     const x = ((mouse.cx - r.left) / Math.max(1, r.width)) * 2 - 1;
     const y = -(((mouse.cy - r.top) / Math.max(1, r.height)) * 2 - 1);
@@ -216,13 +219,33 @@ type StageProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   light?: number;
   env?: number;
   domRef?: RefObject<HTMLDivElement | null>;
+  visRef?: RefObject<boolean>;
 };
 
 /** A transparent DOM box that becomes a window into the shared WebGL canvas. */
-export function Stage({ children, cam = [0, 0, 7], fov = 38, light = 1.2, env = 1.4, domRef, className, ...rest }: StageProps) {
+export function Stage({ children, cam = [0, 0, 7], fov = 38, light = 1.2, env = 1.4, domRef, visRef, className, ...rest }: StageProps) {
+  const localRef = useRef<HTMLDivElement>(null);
+  const targetRef = domRef ?? localRef;
+  useEffect(() => {
+    if (!visRef) return;
+    const el = targetRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      visRef.current = true;
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visRef.current = e.isIntersecting;
+      },
+      { rootMargin: "280px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [visRef, targetRef]);
+
   return (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    <View ref={domRef as any} className={`view ${className ?? ""}`} {...rest}>
+    <View ref={targetRef as any} className={`view ${className ?? ""}`} {...rest}>
       <PerspectiveCamera makeDefault position={cam} fov={fov} near={0.1} far={100} />
       <Env intensity={env} />
       <Lights k={light} />

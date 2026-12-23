@@ -1,7 +1,21 @@
+import { useEffect, useRef } from "react";
 import aboutImg from "../assets/about.jpg";
 import { Reveal, SectionHead, Tilt } from "./ui";
 
 export function Marquee() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        el.classList.toggle("marquee-paused", !e.isIntersecting);
+      },
+      { rootMargin: "120px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const words = ["Business Operations", "Process Improvement", "AI & Automation", "Digital Systems", "Workflow Design", "Data & Reporting"];
   const row = (
     <div className="flex shrink-0 items-center">
@@ -14,7 +28,7 @@ export function Marquee() {
     </div>
   );
   return (
-    <div className="relative z-[2] -my-4 h-40 overflow-hidden [perspective:1000px] md:h-48" aria-hidden>
+    <div ref={wrapRef} className="relative z-[2] -my-4 h-40 overflow-hidden [perspective:1000px] md:h-48" aria-hidden>
       <div className="absolute inset-x-[-5%] top-1/2 -translate-y-1/2 rotate-[-2.2deg] bg-gradient-to-r from-gold-deep via-[#e7bd72] to-gold-deep py-4 text-[#1a1204] shadow-[0_20px_60px_-20px_rgba(214,165,83,.6)]">
         <div className="marquee">
           {row}

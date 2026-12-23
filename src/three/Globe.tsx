@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { LAND_B64, LAND_H, LAND_W } from "../lib/landMask";
-import { clamp, damp, rng, useElementSize } from "./common";
+import { clamp, clampDt, damp, rng, useElementSize } from "./common";
 import { mouse } from "../lib/store";
 import type { DragState } from "./SkillSphere";
 
@@ -89,7 +89,15 @@ const ATMO_FRAG = /* glsl */ `
   }
 `;
 
-export default function Globe({ track, drag }: { track: RefObject<HTMLDivElement | null>; drag: RefObject<DragState> }) {
+export default function Globe({
+  track,
+  drag,
+  visible,
+}: {
+  track: RefObject<HTMLDivElement | null>;
+  drag: RefObject<DragState>;
+  visible?: RefObject<boolean>;
+}) {
   const fit = useRef<THREE.Group>(null!);
   const spin = useRef<THREE.Group>(null!);
   const tilt = useRef<THREE.Group>(null!);
@@ -172,7 +180,9 @@ export default function Globe({ track, drag }: { track: RefObject<HTMLDivElement
   const baseRotY = Math.atan2(-home.x, home.z);
   const v = useMemo(() => new THREE.Vector3(), []);
 
-  useFrame((s, dt) => {
+  useFrame((s, rawDt) => {
+    if (visible && !visible.current) return;
+    const dt = clampDt(rawDt);
     const t = s.clock.elapsedTime;
     const { w, h } = sizeRef.current;
     if (w && h) {

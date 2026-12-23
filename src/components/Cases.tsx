@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CASES, CASE_FILTERS, type CaseStudy } from "../data";
 import { Stage } from "../three/common";
 import { Coins, Cup, Lens, PinCity } from "../three/CaseObjects";
@@ -8,14 +8,15 @@ const SCENES = { pin: PinCity, cup: Cup, lens: Lens, coins: Coins } as const;
 
 function CaseCard({ c, i, total }: { c: CaseStudy; i: number; total: number }) {
   const h = useHoverRef();
+  const vis = useRef(true);
   const Obj = SCENES[c.scene];
   return (
     <Reveal delay={(i % 2) * 120} className="case-in">
       <Tilt max={5} scale={1.01} onHover={h.set} className="card3d-cream h-full">
         <article className="relative flex h-full flex-col [transform-style:preserve-3d]">
           <div className="relative">
-            <Stage cam={[0, 0, 6]} fov={38} className="h-56 w-full sm:h-64">
-              <Obj hover={h.ref} />
+            <Stage visRef={vis} cam={[0, 0, 6]} fov={38} className="h-56 w-full sm:h-64">
+              <Obj hover={h.ref} visible={vis} />
             </Stage>
             <div className="absolute left-6 top-5 text-[0.68rem] font-semibold uppercase tracking-[0.25em] text-[#8c6116] [transform:translateZ(40px)]">
               Case {String(i + 1).padStart(2, "0")} <span className="text-[#586477]">/ {String(total).padStart(2, "0")}</span>
